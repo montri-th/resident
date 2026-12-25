@@ -18,13 +18,15 @@ RES, MIX, COM, OFF, HOT, IND, GOV, HEA, EDU, REL, TRA, LEI, AGR, WIDE, SMALL = 1
 MIL, SHOP = 30, 40
 WHY = {'none': 0, 'condo': 1, 'osm': 2, 'place': 3, 'land': 4, 'ring': 5, 'wide': 6, 'small': 7, 'shop': 8}
 P = dict(CAPS=[(9, 5), (12, 8), (15, 12), (20, 20)], RING={EDU: [(25, 0), (60, 350)], REL: [(30, 0), (45, 200), (60, 350)], HEA: [(25, 0), (60, 350)]},
-         WIDE_M=22.0, SMALL_M2=20.0, SHOP_M2=80.0, ONE_FLOOR_SHOP_M2=400.0, GAMMA=0.5, KAPPA=0.015, PODIUM_FLOORS=8, TOWER_M2=1500.0)
+         WIDE_M=22.0, SMALL_M2=20.0, SHOP_M2=80.0, ONE_FLOOR_SHOP_M2=400.0, GAMMA=0.5, KAPPA=0.015, PODIUM_FLOORS=8, TOWER_M2=1500.0, TALL=(30, 0.6))
 
-def cap_floors(width, floor, caps):
+def cap_floors(width, floor, caps, p=P):
     f = np.maximum(floor.astype(float), 1.0); lo = 0.0
     for w, m in caps:
         s = (width >= lo) & (width < w); f[s] = np.minimum(f[s], m); lo = w
-    return f
+    # Building V4 counts a floor every 2.8–3 m to the very top. Above 30 floors six in ten of its floors are counted: registered
+    # condominiums whose box is 85 m or taller have about a fifth fewer floors than it says, the tallest a third fewer.
+    n, share = p['TALL']; return np.where(f > n, np.round(n + (f - n) * share), f)
 
 def classify(e, tags, p=P, skip=()):
     """→ dict(cls, why, floors, gfa, home, weight, shops, condo)"""
@@ -71,6 +73,7 @@ def classify(e, tags, p=P, skip=()):
         one = s & (fl <= 1) & (area <= p['ONE_FLOOR_SHOP_M2']); put(one, COM, 'shop'); home[one] = 0
         up = s & ~one; home[up] = np.maximum(gfa - np.minimum(p['SHOP_M2'] * shops, area), 0)[up]; put(up, MIX, 'shop')
         full = (cls == MIX) & (mixed_land | (bc == MIX)); home[full] = np.maximum(gfa - area, 0)[full]
+        put(up & (home <= 0), COM, 'shop')                                                     # nothing left above or behind the shops
     w = np.maximum(home, 0) ** p['GAMMA']
     flat = home > 0
     flat &= known | ((bc == RES) & np.isin(btag, ['building=apartments', 'building=condominium', 'building=dormitory', 'building=condo', 'building=flats']) & (fl >= 5))

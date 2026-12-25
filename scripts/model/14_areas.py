@@ -15,29 +15,30 @@ TUNED = ['BKK', 'CBI', 'CMI', 'KKN', 'NBI', 'NMA', 'NPT', 'PKT', 'PTE', 'RYG', '
 COLS = 10800
 
 def km2(cell): lat = 21 - (cell // COLS + .5) / 1200; return (110.574 / 1200) * (111.32 / 1200) * np.cos(np.radians(lat))
-def lived(cell, t):
-    """km² of the cells with anyone, and of the fewest cells that hold half of the people"""
+def lived(cell, t, homes):
+    """km² of the cells with a home that has people (cells people are only spread over do not count), and of the fewest cells that hold half of the people"""
     if not len(cell): return 0.0, 0.0
-    a = km2(cell); o = np.argsort(-t / a, kind='stable'); c = np.cumsum(t[o]); i = int(np.searchsorted(c, c[-1] / 2)); return float(a.sum()), float(a[o][:i + 1].sum())
-def row(rs, cell, t, land):
-    lv, hf = lived(cell, t)
+    a = km2(cell); o = np.argsort(-t / a, kind='stable'); c = np.cumsum(t[o]); i = int(np.searchsorted(c, c[-1] / 2)); return float(a[homes > 0].sum()), float(a[o][:i + 1].sum())
+def row(rs, cell, t, homes, land):
+    lv, hf = lived(cell, t, homes)
     out = [sum(r['cls'].get(str(c), [0])[0] for r in rs for c in g) for g in GROUPS]; by = [round(sum(r['cls'].get(str(c), [0, 0, 0])[2] for r in rs for c in g)) for g in GROUPS]
     ag = [round(sum((r['ages'] or [0, 0, 0])[k] for r in rs)) for k in range(3)]; g = [r for r in rs if r['gap']]
     return [sum(r['pop'] for r in rs), sum(r['homes'] for r in rs if not r['gap']), sum(r['buildings'] for r in rs), round(lv, 2), round(hf, 3), round(land / 1e6, 2), out, by, ag, sum(r['pop'] for r in g)]
 
-subs, areas, allc, allt = {}, {}, [], []; land_of = {}
+subs, areas, allc, allt, allh = {}, {}, [], [], []; land_of = {}
+POP = os.environ.get('RES_POPULATION', '../population') + '/data/subdistricts'      # English names: the building table's, else the ones the Population demo found
 for s in h.tb['subdistricts']: land_of[s['code']] = s['areaSqm'] or 0
 for p in sorted(calc):
-    z = np.load(f'{OUT}/cells/{p}.npz'); sd, cell, t = z['sd'], z['cell'], z['tenths'] / 10
-    byd = {}
+    z = np.load(f'{OUT}/cells/{p}.npz'); sd, cell, t, hm = z['sd'], z['cell'], z['tenths'] / 10, z['homes']
+    byd = {}; en = {k.split('/')[-1]: a.get('en') or '' for k, a in json.load(open(f'{POP}/{p}.json'))['areas'].items() if '/S/' in k}
     for j, (s, r) in enumerate(zip(h.SD[p], calc[p])):
-        i = sd == j; subs[s['code']] = [s['th'], s['en'] or '', p] + row([r], cell[i], t[i], land_of[s['code']]); byd.setdefault(s['code'][:4], []).append(j)
+        i = sd == j; subs[s['code']] = [s['th'], s['en'] or en.get(s['code'], ''), p] + row([r], cell[i], t[i], hm[i], land_of[s['code']]); byd.setdefault(s['code'][:4], []).append(j)
     for d, js in byd.items():
         i = np.isin(sd, js); u, inv = np.unique(cell[i], return_inverse=True)
-        areas[f'{p}/D/{d}'] = row([calc[p][j] for j in js], u, np.bincount(inv, t[i], len(u)), sum(land_of[h.SD[p][j]['code']] for j in js))
-    u, inv = np.unique(cell, return_inverse=True); q = np.bincount(inv, t, len(u)); areas[p] = row(calc[p], u, q, sum(land_of[s['code']] for s in h.SD[p])); allc.append(u); allt.append(q)
+        areas[f'{p}/D/{d}'] = row([calc[p][j] for j in js], u, np.bincount(inv, t[i], len(u)), np.bincount(inv, hm[i], len(u)), sum(land_of[h.SD[p][j]['code']] for j in js))
+    u, inv = np.unique(cell, return_inverse=True); q = np.bincount(inv, t, len(u)); w = np.bincount(inv, hm, len(u)); areas[p] = row(calc[p], u, q, w, sum(land_of[s['code']] for s in h.SD[p])); allc.append(u); allt.append(q); allh.append(w)
 u, inv = np.unique(np.concatenate(allc), return_inverse=True)
-areas['TH'] = row([r for p in calc for r in calc[p]], u, np.bincount(inv, np.concatenate(allt), len(u)), sum(land_of.values()))
+areas['TH'] = row([r for p in calc for r in calc[p]], u, np.bincount(inv, np.concatenate(allt), len(u)), np.bincount(inv, np.concatenate(allh), len(u)), sum(land_of.values()))
 
 # the test: only district totals known, every subdistrict predicted
 WAYS = {'land': 'land area', 'area': 'floor area, every building', 'homesArea': 'floor area, homes only', 'root': '√ floor area, every building', 'homes': '√ floor area, homes only (this method)'}
@@ -65,7 +66,7 @@ write('method.json', {'schema': 'citymeter-resident-method/1', 'rules': 'residen
     'buildings': {'source': 'CityMETER Building V4 (3D-GloBFP, CC BY 4.0, with Open Buildings v3 where it has none), production API', 'readOn': '2026-12-25', 'zoom': 12, 'buildings': areas['TH'][2]},
     'evidence': {'openstreetmap': {'file': 'Geofabrik thailand-261224.osm.pbf', 'sha256': 'b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed', 'dataTo': '2026-12-24T21:21:14Z', 'licence': 'ODbL 1.0, © OpenStreetMap contributors'},
                  'family': {k: v['commit'][:7] for k, v in sorted(pins.items())}},
-    'parameters': {'floorsCap': P['CAPS'], 'ring': ring, 'wideM': P['WIDE_M'], 'smallM2': P['SMALL_M2'], 'shopM2': P['SHOP_M2'], 'oneFloorShopM2': P['ONE_FLOOR_SHOP_M2'], 'gamma': P['GAMMA'], 'kappa': P['KAPPA'], 'podiumFloors': P['PODIUM_FLOORS'], 'towerM2': P['TOWER_M2']},
+    'parameters': {'floorsCap': P['CAPS'], 'ring': ring, 'wideM': P['WIDE_M'], 'smallM2': P['SMALL_M2'], 'shopM2': P['SHOP_M2'], 'oneFloorShopM2': P['ONE_FLOOR_SHOP_M2'], 'gamma': P['GAMMA'], 'kappa': P['KAPPA'], 'podiumFloors': P['PODIUM_FLOORS'], 'towerM2': P['TOWER_M2'], 'tallFloors': P['TALL'][0], 'tallShare': P['TALL'][1]},
     'test': test, 'gaps': gaps, 'cells': {'inside': '3 arc-seconds from 97°E 21°N, 10800 columns', 'country': '60 arc-seconds from 97°E 21°N, 540 columns'}, 'files': files})
 a = areas['TH']; print('TH', a); print({k: v['misplaced'] for k, v in test['all'].items()}, 'untouched', {k: v['misplaced'] for k, v in test['untouched'].items()}, 'n', test['all']['homes']['n'], test['untouched']['homes']['n'])
 print({f: round(os.path.getsize(f'{dst}/{f}') / 1e3) for f in ('areas.json', 'subdistricts.json', 'method.json')}, 'KB · files', len(files), '·', round(sum(v['bytes'] for v in files.values()) / 1e6, 1), 'MB')

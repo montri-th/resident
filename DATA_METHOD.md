@@ -84,7 +84,7 @@ In 24 subdistricts (170,769 people) Building V4 has no buildings or almost none;
 
 A square without people has no record: it is not a zero. The page reads the buildings of an open subdistrict from production tiles, judges each with the same rules (`js/model.js`) and the records of `data/homes`, and shares the people with the published sum of weights. In แขวงสีลม 96 % of the buildings come out within 20 % of the national run and the total within 3 %.
 
-A circle counts each square by quarters: a quarter is in when its centre is. Against buildings added one by one round 493 places, half of the 1 km circles are within 0.4 % and nine in ten within 1.2 %; at 3 km 0.1 % and 0.3 %. Ages in a circle follow the mix of each subdistrict it touches.
+A circle counts each square by quarters: a quarter is in when its centre is. Against buildings added one by one round 496 retail places, half of the 1 km circles are within 0.4 % and nine in ten within 1.2 %; at 3 km 0.1 % and 0.3 %; at 400 m 1.5 % and 3.6 %. Ages in a circle follow the mix of each subdistrict it touches.
 
 ## Limits
 
@@ -101,6 +101,8 @@ A circle counts each square by quarters: a quarter is in when its centre is. Aga
 ## Rebuild
 
 The scripts are in `scripts/model`, numbered in order. They need the production tables and tiles, the OpenStreetMap extract and the pinned datasets in a working folder outside this repository (`RES_WORK`), a clone of Population (`RES_POPULATION`), Python with numpy, scipy, shapely and osmium, and a C compiler for `mvtfast.c`. `tests/data.test.js` checks what they wrote.
+
+`node scripts/point-pack/build.mjs --population <clone of Population> --out <folder>` turns the published files into the point pack: the same squares, one file a degree square, with the ages and the five-year change of every subdistrict. Its circles equal the page's; its bytes must equal `scripts/point-pack/SHA256SUMS`.
 
 ## Terms of the data in this repository
 

@@ -13,4 +13,9 @@ What was checked, with what, and what was not.
 - **Scene family** (area; reference page Commercial District): pitch 60, bearing 28, field of view 14; buildings in the frame solid, outside 0.22, corners, lift and fade equal to the reference.
 - **Not tested.** Any single building against a true count of its people (none exists), screen readers, real phones, Safari and Firefox.
 
-The public address is checked after publishing with `node scripts/verify-live.mjs`; the result is recorded below.
+## On the public address · 2026-12-25
+
+- **Bytes.** `node scripts/verify-live.mjs` after the first publication (14:37, commit `6bd9249`): every published file equal to the commit, 244 of 244.
+- **A walk in Chrome with the real base map and its detailed towers.** The country; แขวงสีลม, nobody lost between the buildings read and the pieces drawn; the tallest tower of Bangkok pressed (about 539 people, about 79 floors counted); แขวงลาดยาว, 38,629 of 38,646 people on the map; ตำบลศิลา in English, no text left untranslated, the buildings drawn again after panning 4 km; three states at 393 px without side scroll. Coloured buildings 1.65 s after opening with a warm cache.
+- **The model's scripts.** Those of the first commit were older than the data they describe (the count of floors above the 30th, the five subdistricts without a building table, the lived land). Replaced on the same day by the ones that made the data; the data files did not change.
+- **The point pack.** `scripts/point-pack` built twice gives the same bytes: 75 squares, 7,436 subdistricts, 65,627,487 people. 11 of 11 checks of the pack and 78 of 78 of its reader pass; a damaged byte and a circle 1 % too wide both fail them.

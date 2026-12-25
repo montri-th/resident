@@ -20,10 +20,16 @@ def one(p):
 with ThreadPoolExecutor(4) as ex:
     res = list(ex.map(one, provs))
 sds = [s for _, o, _, _ in res for s in o]
+# a subdistrict Building V4 has no row for keeps its registered people: they come from the register file of the
+# Population demo (same measure, same month; equal in every other subdistrict), and 13_gap.py says where they are put
+REG = os.environ.get('RES_POPULATION', '../population') + '/data/subdistricts'
+def register(code, prov): return json.load(open(f'{REG}/{prov}.json'))['areas'][f'{prov}/S/{code}']['tot'][-1]
+for s in sds:
+    if s['pop'] is None: s['pop'] = register(s['code'], s['prov']); s['popFrom'] = 'register'
 json.dump({'month': f"{tr['maxY']:04d}-{tr['maxM']:02d}", 'provinces': [{k: p[k] for k in ('id','code','nameTh','nameEn','abbrEn','areaSqm','extent')} for p in provs], 'subdistricts': sds}, open('out/tables.json', 'w'), ensure_ascii=False)
 print('month', tr, 'provinces', len(provs), 'districts', sum(r[2] for r in res), 'subdistricts', len(sds), 'municipalities', sum(r[3] for r in res))
 print('with building row', sum(1 for s in sds if s['count']), 'buildings', sum(s['count'] or 0 for s in sds), 'gfa', sum(s['gfa'] or 0 for s in sds), 'pop', sum(s['pop'] or 0 for s in sds))
-print('no building row', [(s['code'], s['th']) for s in sds if not s['count']][:20])
+print('no building row', [(s['code'], s['th'], s['pop']) for s in sds if not s['count']][:20])
 # plan: z12 tiles by extent
 W = 2 * math.pi * 6378137.0
 def tiles(ext, z):

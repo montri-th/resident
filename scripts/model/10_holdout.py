@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hold-out: only the district totals are known; how well does each way of spreading people find the subdistricts?
-misplaced = share of people put in the wrong subdistrict (half of the summed absolute differences over all people)."""
+misplaced = share of people put in the wrong subdistrict (half of the summed absolute differences over all people).
+Left out: the five subdistricts Building V4 has no table for, and subdistricts alone in their district."""
 import glob, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +20,7 @@ def score(W):
     """W: {province: weight per subdistrict} → pooled figures"""
     tot = miss = 0.0; ape = []; per = {}
     for p, w in W.items():
-        sds = SD[p]; pop = np.array([s['pop'] or 0 for s in sds], float); dc = np.array([s['code'][:4] for s in sds]); t0 = m0 = 0.0
+        sds = SD[p]; pop = np.array([(s['pop'] or 0) if s['count'] else 0 for s in sds], float); dc = np.array([s['code'][:4] for s in sds]); t0 = m0 = 0.0
         for d in np.unique(dc):
             i = np.nonzero((dc == d) & (pop > 0))[0]
             if len(i) < 2 or w[i].sum() <= 0: continue

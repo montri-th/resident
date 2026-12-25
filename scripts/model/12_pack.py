@@ -17,7 +17,7 @@ Q = 1e6                                   # homes: positions in millionths of a 
 
 def varints(a):
     """unsigned integers → LEB128 bytes (numpy, vectorised)"""
-    a = np.asarray(a, np.uint64); 
+    a = np.asarray(a, np.uint64);
     if not len(a): return b''
     n = np.ones(len(a), np.int64); x = a >> np.uint64(7)
     while x.any(): n += x > 0; x >>= np.uint64(7)

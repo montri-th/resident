@@ -30,6 +30,7 @@ node /path/to/CityMETER/scripts/check-new-demo.mjs . --family /path/to/administr
 | `js/panel.js`, `js/tray.js`, `js/trend-view.js` | the panel, the three views under the map, the register by month |
 | `js/shell/` | the family's shared code, byte for byte |
 | `scripts/model/` | the national computation, in order |
+| `scripts/point-pack/` | the files a service needs to say how many people live round any point, with their reader and checks |
 
 ## Credits
 
