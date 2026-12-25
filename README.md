@@ -1,4 +1,4 @@
-# CityMETER Resident · 0.1.1
+# CityMETER Resident · 0.1.2
 
 Where registered people live, down to each building of Thailand: 65,627,487 people of 7,436 subdistricts (November 2026) shared over the buildings that should be homes, with the reason for every building, a test on the register itself, and people counted round any point. One page in Thai; `?lang=en` reads it in English.
 
