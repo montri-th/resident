@@ -6,7 +6,7 @@ export default {
   exact: {
     'ข้ามไปแผงข้อมูล': 'Skip to the panel', 'ธีม': 'Theme', 'รูปแบบหน้าจอและแผนที่': 'Appearance of the page and the map', 'คนในทะเบียนบ้านรายอาคาร': 'registered people by building',
     'กำลังโหลดข้อมูล': 'Loading', 'กำลังอ่านคนในทะเบียนบ้านทั้งประเทศ': 'Reading the registered people of the whole country',
-    'ลองโหลดใหม่': 'Try again', 'ดูที่มาใน GitHub': 'Source on GitHub', 'รายละเอียดเพื่อแจ้งปัญหา': 'Details for a report',
+    'ลองโหลดใหม่': 'Try again', 'รายละเอียดเพื่อแจ้งปัญหา': 'Details for a report',
     'หน้านี้ต้องใช้ JavaScript เพื่ออ่านข้อมูลและแสดงแผนที่ กรุณาเปิด JavaScript แล้วลองใหม่ หรือเปิดลิงก์เว็บสาธารณะด้านบน': 'This page needs JavaScript to read its data and draw the map. Turn it on and try again, or open the public address above.',
     'แผนที่คนในทะเบียนบ้าน จากประเทศถึงอาคาร': 'Map of registered people, from the country down to a building', 'เครื่องมือแผนที่': 'Map tools',
     'ดูทั้งหมด': 'Fit', 'ทั้งประเทศ': 'Thailand', 'นับคนในรัศมี': 'Count people in a circle', 'วิธีใช้': 'Help', 'ข้อมูล': 'Panel', 'ข้อค้นพบของมุมมองนี้': 'The finding of this view', 'คำอธิบายแผนที่': 'Map legend',
@@ -28,6 +28,6 @@ export default {
     'แบ่งยอดทะเบียนบ้านของแต่ละตำบลลงอาคารที่น่าจะเป็นบ้าน': 'Each subdistrict’s house register is shared over the buildings that should be homes.',
     'ตัวเลขรายอาคารและในรัศมีเป็นค่าประมาณ ไม่ใช่จำนวนคนที่อยู่จริงหรือลูกค้า รัศมีเป็นระยะเส้นตรง ไม่ใช่ระยะเดิน ขอบพื้นที่ใช้นำทาง ไม่ใช่ขอบตามกฎหมาย': 'Figures by building and by circle are estimates, not the number who actually live there, and not customers. A radius is a straight line, not a walk. Outlines are for finding your way, not legal boundaries.',
     'คีย์บอร์ด:': 'Keyboard:', 'Tab ไปยังปุ่ม · ลูกศรซ้ายขวาสลับตัวเลือกในกลุ่ม · ในช่องค้นหา ลูกศรลงเลือกผล Enter เปิด · Escape ยกเลิก หรือขึ้นหนึ่งระดับ': 'Tab to a control · the left and right arrows move within a group · in the search, arrow down picks a result and Enter opens it · Escape cancels or goes up a level',
-    'เว็บ Resident': 'Resident website', 'ที่มาใน GitHub': 'Source on GitHub', 'วิธีจัดทำข้อมูล': 'How the data is made',
+    'เว็บ Resident': 'Resident website', 'วิธีจัดทำข้อมูล': 'How the data is made',
   },
 };

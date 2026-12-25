@@ -1,6 +1,6 @@
 # CityMETER · Resident — data method
 
-Release 0.1.5 · 25 December 2026 · rule set `resident-rules/1`
+Release 0.1.6 · 25 December 2026 · rule set `resident-rules/1`
 
 The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
 
@@ -20,7 +20,7 @@ A person here is a name in a house register in November 2026: the register's tot
 | --- | --- | --- | --- |
 | People of 7,436 subdistricts, 65,627,487 in all | Civil registration, Department of Provincial Administration, via CityMETER production | November 2026 | as published by CityMETER |
 | Ages 0–14, 15–59, 60 and over by subdistrict | CityMETER · Population `data/subdistricts` @ `d2dd3a2` | November 2026 | as published there |
-| 29,849,694 building footprints with floors | CityMETER Building V4 (3D-GloBFP, CC BY 4.0, with Open Buildings v3 where it has none), production tiles at zoom 12 | read 25 December 2026 | attribution |
+| 29,849,694 building footprints with floors | CityMETER Building V4 (3D-GloBFP, CC BY 4.0; Open Buildings v3; OpenStreetMap, ODbL 1.0; three sources, because none covers everything), production tiles at zoom 12 | read 25 December 2026 | attribution |
 | Building types, land outlines and places | OpenStreetMap, Geofabrik extract `thailand-261224.osm.pbf`, SHA-256 `b35330c2…d580ed` | data to 24 December 2026 21:21 UTC | ODbL 1.0, © OpenStreetMap contributors |
 | Places with a known use | 41 CityMETER demo datasets, pinned by commit in `data/method.json` | commits of 25 December 2026 | as published there |
 | Outlines on the map | Administrative Area (provinces), Pharmacy frames (districts, subdistricts) | read by relative address | for navigation, not legal boundaries |
@@ -109,6 +109,6 @@ The scripts are in `scripts/model`, numbered in order. They need the production 
 
 ## Terms of the data in this repository
 
-The data is under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because evidence from OpenStreetMap decides which buildings count as homes. © OpenStreetMap contributors. The notice is [data/LICENSE.md](data/LICENSE.md).
+The data is under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because part of the footprints and the evidence that decides which buildings count as homes come from OpenStreetMap. © OpenStreetMap contributors. The notice is [data/LICENSE.md](data/LICENSE.md).
 
 Only data that may be published under the ODbL goes into `data/`.
