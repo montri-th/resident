@@ -108,11 +108,12 @@ writeFileSync(join(out, 'contract.json'), `${JSON.stringify({
     credit: '© OpenStreetMap contributors (ODbL) · CityMETER',
     evenlyNote: {when: 'spreadEvenly is 5% or more of people', th: 'บางตำบลในวงนี้ยังไม่มีข้อมูลอาคารพอ จึงกระจายคนเท่ากันทั้งตำบล', en: 'some subdistricts in this circle have too little building data, so their people are spread evenly'},
     changeNote: {th: 'เทียบ พ.ย. 2564 โดยถือว่าสัดส่วนของตำบลที่อยู่ในวงเท่าเดิม', en: 'against November 2021, holding the share of each subdistrict inside the circle as it is now'},
+    borderNote: {th: 'นับเฉพาะในประเทศไทย วงที่ข้ามชายแดนไม่มีคนของฝั่งเพื่อนบ้าน', en: 'Thailand only: a circle across the border leaves out the people on the other side'},
     rounding: 'sayPeople() of reader.mjs',
     never: {th: ['คนในทะเบียนบ้านไม่ใช่คนเดินหรือลูกค้า', 'ไม่ใช่จำนวนคนที่อยู่จริง คนเช่าที่ไม่ได้ย้ายทะเบียนยังไม่นับ', 'ไม่ใช้แทนจำนวนประชากรทางการ'], en: ['registered people are not footfall or customers', 'not the number who actually live there: renters who keep their registration elsewhere are not counted', 'not a substitute for the official population']},
     keepInside: ['a building', 'a cell', 'the modelled people of one subdistrict in a circle', 'file names and addresses'],
   },
-  licences: ['Building footprints: 3D-GloBFP, CC BY 4.0, and Open Buildings v3, CC BY 4.0 / ODbL', 'Uses of buildings and land: © OpenStreetMap contributors, ODbL 1.0', 'Population: Department of Provincial Administration, through CityMETER'],
+  licences: ['Building footprints: 3D-GloBFP (CC BY 4.0) and, where it has none, Open Buildings v3, through CityMETER Building V4', 'Uses of buildings and land: © OpenStreetMap contributors, ODbL 1.0', 'Population: Department of Provincial Administration, through CityMETER'],
 }, null, 1)}\n`);
 for (const name of ['reader.mjs', 'check_reader.mjs', 'check_pack.py', 'README.md']) copyFileSync(join(here, name), join(out, name));
 const names = ['README.md', 'areas.json', ...degrees.map(d => `cells/${d}.rsp1`), 'check_pack.py', 'check_reader.mjs', 'contract.json', 'reader.mjs', 'subdistricts.json', 'test-circles.json'];
