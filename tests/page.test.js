@@ -47,7 +47,18 @@ test('a circle says about, the ages, where, and that it is not customers', () =>
   assert.ok(Math.abs(ages.reduce((a, b) => a + b, 0) - 9500) < 1e-6);
   const words = panel('KKN', {pin: [102.83, 16.47], circle: {people: 9500, ages, subs: [['KKN/S/400114', 9000], ['KKN/S/400101', 500]], gap: false}});
   assert.match(words, /คนในรัศมี 1 กม\. จากจุดที่เลือก ราว 9,500 คนที่มีชื่อในทะเบียนบ้าน เด็ก 0–14 ปี ราว [\d,]+ · 15–59 ปี ราว [\d,]+ · 60 ปีขึ้นไป ราว [\d,]+/);
-  assert.match(words, /ระยะเส้นตรง ไม่ใช่ระยะเดิน .* ไม่ใช่จำนวนลูกค้า/);
+  assert.match(text('index.html'), /รัศมีเป็นระยะเส้นตรง ไม่ใช่ระยะเดิน/, 'the limits are in the help, not on the card');
+});
+
+test('every bar of the panel opens the areas it stands for, and each opens its area', () => {
+  const html = renderPanel(at('TH', {pressed: 'factory'})), provinces = [...html.matchAll(/class="behind-row" data-action="open" data-id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal((html.match(/class="bar-row" data-action="behind"/g) || []).length, 8);
+  assert.equal(provinces.length, 5);
+  const share = id => state.figures(id).outByArea[1];
+  assert.ok(provinces.every((id, i) => state.areas.provinces.includes(id) && (!i || share(provinces[i - 1]) >= share(id))));
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(plain(renderPanel(at('KKN', {pressed: 'miss-homes'}))), /จังหวัดที่ผิดมากที่สุด/);
+  assert.match(plain(renderPanel(at('BKK/S/100402', {pressed: 'trade', scene: {}}))), /ตีเส้นรอบอาคาร [\d,]+ หลังนี้บนแผนที่แล้ว/);
 });
 
 test('the table says everything the map says, in its order', () => {

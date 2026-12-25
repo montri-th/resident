@@ -42,3 +42,12 @@
 .trend-body > * { min-width: 0; margin: 0; }
 /* a low window keeps room for the legend between the toolbar and the tray */
 @media (min-width: 761px) and (max-height: 800px) { .insights:not(.is-collapsed)[data-tab="method"] { max-height: 60%; } }
+/* every bar of the panel is a button: behind it, the areas it stands for */
+.out-list .bar-item, .miss-bars .bar-item { min-width: 0; }
+.out-list button.bar-row, .miss-bars button.bar-row { min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; }
+.out-list button.bar-row:hover, .miss-bars button.bar-row:hover { background: var(--surface-alt); }
+.behind { margin: 2px 0 10px; }
+.behind ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.behind-row { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 4px 10px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--surface-card); color: inherit; font: inherit; font-size: .8125rem; text-align: start; align-items: center; cursor: pointer; }
+.behind-row:hover { background: var(--surface-alt); }
+.behind-row:focus-visible { outline: 3px solid var(--interaction-focus-ring); outline-offset: 2px; }

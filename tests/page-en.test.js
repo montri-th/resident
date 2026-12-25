@@ -25,7 +25,7 @@ test('every fixed word of the page has its English, and none is left over', () =
 test('what the page builds is English in every state; a name without an English form is marked as Thai', () => {
   const strip = s => s.replace(/<span lang="th" translate="no">[^<]*<\/span>/g, ''), picked = [null, {people: 3, byArea: 2, buildings: [judge({areaM2: 200, widthM: 10, floors: 2})]}, {people: 0, byArea: 9, buildings: [judge({areaM2: 900, widthM: 30, floors: 2})]}, {people: 0, byArea: 0, buildings: []}];
   for (const at of ['TH', 'KKN', 'KKN/D/4001', 'KKN/S/400114', 'NPM', 'NPM/S/480101', 'PTN/S/940407', 'BKK', 'BKK/D/1004', 'BKK/S/100402']) for (const show of ['cells', 'perhome']) for (const pick of picked) for (const pin of [null, [100.5, 13.7]]) {
-    const circle = pin && {people: 5000, ages: [800, 3000, 1200], subs: [['BKK/S/100402', 5000]], gap: true}, c = contextOf({...state, at, show, picked: pick, pin, circle, trend: {open: true, code: '', doc: null}});
+    const circle = pin && {people: 5000, ages: [800, 3000, 1200], subs: [['BKK/S/100402', 5000]], gap: true}, c = contextOf({...state, at, show, picked: pick, pin, circle, pressed: ['factory', 'miss-area', 'trade', ''][picked.indexOf(pick)], trend: {open: true, code: '', doc: null}});
     const views = [renderPanel(c), ...['areas', 'uses', 'method'].map(tab => trayView(c, tab).html), tableHeads(c).join(' '), tableRows(c).flatMap(r => r.cells).join(' '), shortFinding(c)];
     for (const [i, view] of views.entries()) assert.ok(!thai.test(strip(view)), `${at} ${show} view ${i}: ${strip(view).match(/.{0,60}[ก-๙]+.{0,40}/)?.[0]}`);
   }

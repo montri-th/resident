@@ -12,6 +12,8 @@
  */
 import {DATA_FILL_BEFORE} from './shell/map-style.js';
 
+/** Two levels above the map's deepest zoom: MapLibre 5.6.2 stops drawing when a tilted map overscales GeoJSON tiles far past their own. */
+export const GEOJSON_MAXZOOM = 24;
 export const SOURCES = Object.freeze({provinces: 'rs-provinces', districts: 'rs-districts', units: 'rs-units'});
 const KEYS = Object.freeze(Object.keys(SOURCES));
 const layer = (key, part) => `${SOURCES[key].slice(0, -1)}-${part}`;
@@ -42,7 +44,7 @@ export function installLayers(map, {provinces, frame = null}) {
   if (!map.hasImage(HATCH)) map.addImage(HATCH, hatchImage(cssVar('--data-no-data', '#D5DAD6'), cssVar('--data-zero-outline', '#7D877F')));
   const line = cssVar('--border-emphasis', '#7D877F'), hover = cssVar('--map-hover-stroke', '#347DA8'), selected = cssVar('--map-selected-stroke', '#176B82'), ink = cssVar('--text-primary', '#182327');
   const data = {provinces, districts: frame?.districts, units: frame?.areas};
-  for (const key of KEYS) map.addSource(SOURCES[key], {type: 'geojson', data: data[key] || EMPTY, promoteId: 'id', ...(key === 'provinces' ? {} : {maxzoom: 16})});
+  for (const key of KEYS) map.addSource(SOURCES[key], {type: 'geojson', data: data[key] || EMPTY, promoteId: 'id', maxzoom: GEOJSON_MAXZOOM});
   const fill = ['coalesce', ['feature-state', 'fill'], 'rgba(0,0,0,0)'];
   for (const key of KEYS) {
     map.addLayer({id: layer(key, 'fill'), type: 'fill', source: SOURCES[key], paint: {'fill-color': fill, 'fill-opacity': on('filled', 1, 0)}}, before);

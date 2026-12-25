@@ -27,8 +27,8 @@ import {renderPanel, shortFinding} from './panel.js';
 import {tableHeads, tableRows, TRAY_TABS, trayView} from './tray.js';
 import {contextFile, registerDoc} from './trend-view.js';
 import {wireTrend} from './shell/trend.js';
-import {about, dec, MONTH, num, USE_WORDS, useOf, word} from './words.js';
-import {cssVar, flag, installAreaLabels, installLayers, paintStates, setFrame, setLevel} from './maplayers.js';
+import {about, dec, GROUP_OF, MONTH, num, USE_WORDS, useOf, word} from './words.js';
+import {cssVar, flag, GEOJSON_MAXZOOM, installAreaLabels, installLayers, paintStates, setFrame, setLevel} from './maplayers.js';
 import {MIN_ZOOM, THAILAND, thailandShift} from './bounds.js';
 import {loadMapLibrary} from './shell/vendors.js';
 import {basemapPalette, buildMapStyle, DATA_FILL_BEFORE, MASSING_BEFORE, TILEJSON_URL, VENUE_XRAY_BEFORE} from './shell/map-style.js';
@@ -48,7 +48,7 @@ const capital = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 const state = {
   at: 'TH', show: 'cells', how: 'homes', by: 'district', pin: null, radius: 1000, view3d: true, tableOpen: false, page: 0, tray: false, tab: 'areas',
-  picking: false, circle: null, picked: null, pickedId: null, trend: {open: false, chip: 'all', code: '', doc: null, failed: false},
+  picking: false, circle: null, picked: null, pickedId: null, pressed: '', trend: {open: false, chip: 'all', code: '', doc: null, failed: false},
   method: null, areasDoc: null, subsDoc: null, subsReady: false, areas: null, figures: null, provincesGeo: null, country: null,
   frames: new Map(), cells: new Map(), homes: new Map(), loading: new Map(),
   map: null, loaded: false, mapTheme: '', budget: mapBudget(), labels: null, fills: new Map(), massing: null, xray: null, tileTemplate: '', scene: null, sceneFor: '', drawnFor: '', pictureKey: '', grid: null,
@@ -75,7 +75,7 @@ const isGap = () => subOpen() && Boolean(state.method.gaps[codeOf(state.at)]);
 async function open(at, {fromHistory = false, fit = true} = {}) {
   const moved = at !== state.at;
   state.at = at;
-  if (moved) { state.page = 0; state.picked = null; state.pickedId = null; state.scene = null; if (mobilePortrait() && !fromHistory) state.tray = false; }
+  if (moved) { state.page = 0; state.picked = null; state.pickedId = null; state.pressed = ''; state.scene = null; if (mobilePortrait() && !fromHistory) state.tray = false; }
   update({fit, fromHistory, top: true});
   if (moved && at !== 'TH' && !state.tray && !state.picking) openMobilePanel();
   if (moved && !fromHistory) keepFocus();
@@ -360,7 +360,7 @@ function installScene(map) {
     beforeId: MASSING_BEFORE, colors: {quiet: palette.massingQuiet, focus: cssVar('--data-no-data', '#D5DAD6'), ground: palette.ground, venue: cssVar('--map-active-layer') || undefined},
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''), cmTileUrl, cmAttribution: CM_ATTRIBUTION,
     budget: state.budget.level === 'full' ? null : state.budget, people,
-    onResult: r => { state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); renderLegend(ctx()); },
+    onResult: r => { state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); outlineGroup(); renderLegend(ctx()); },
   });
   state.massing.setShown(state.how === 'area' ? 'cb' : 'ca');
   // The outlines lie on the ground: under the buildings, never drawn across them.
@@ -394,6 +394,13 @@ function setPicked(id) {
   state.xray?.update(state.view3d ? pieces.map(f => ({type: 'Feature', geometry: f.geometry, properties: {display_height_m: Number(f.properties.height) || 3, display_base_m: Number(f.properties.base) || 0}})) : [],
     {colors: {fill: pieces[0]?.properties[state.how === 'area' ? 'cb' : 'ca'] || none, stroke: cssVar('--map-selected-stroke', '#176B82')}});
   state.map.getSource('rs-picked')?.setData({type: 'FeatureCollection', features: rings.map(r => ({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: r}}))});
+}
+/** In a subdistrict, the buildings of the bar pressed in the panel are outlined on the ground. */
+function outlineGroup() {
+  if (!state.loaded) return;
+  const ids = subOpen() && state.pressed && state.scene ? [...state.scene.of].filter(([, t]) => t.buildings.some(b => GROUP_OF[b.use] === state.pressed)).map(([id]) => id) : [];
+  const pieces = ids.length ? state.massing.featuresOf(ids) : [];
+  state.map.getSource('rs-group')?.setData({type: 'FeatureCollection', features: pieces.map(f => ({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: f.geometry.coordinates[0]}}))});
 }
 /** The pieces of the pressed building, and its people; found again after the buildings are shaped anew. */
 function repick() {
@@ -451,7 +458,7 @@ const MAP_LOCALE = {
 function initMap() {
   state.mapTheme = document.documentElement.dataset.theme;
   const map = new maplibregl.Map({container: 'map', bounds: THAILAND, fitBoundsOptions: {padding: 24}, pitch: 0, maxPitch: 70, minZoom: MIN_ZOOM, renderWorldCopies: false,
-    attributionControl: {compact: true, customAttribution: L('คน: ทะเบียนราษฎร ผ่าน CityMETER · การใช้อาคาร: © OpenStreetMap contributors (ODbL) และ CityMETER', 'People: civil registration via CityMETER · building use: © OpenStreetMap contributors (ODbL) and CityMETER')},
+    attributionControl: {compact: true, customAttribution: '© OpenStreetMap contributors (ODbL) · CityMETER'},
     locale: MAP_LOCALE, style: buildMapStyle(state.mapTheme), pixelRatio: budgetPixelRatio(state.budget), maxTileCacheZoomLevels: state.budget.cacheZoomLevels, dragRotate: true});
   state.map = map;
   guardRetainedTiles(map, maplibregl.version);
@@ -465,8 +472,10 @@ function initMap() {
     installLayers(map, {provinces: state.provincesGeo});
     installScene(map);
     const mark = cssVar('--map-selected-stroke', '#176B82'), halo = cssVar('--surface-canvas', '#F6F7F3'), empty = {type: 'FeatureCollection', features: []};
-    map.addSource('rs-picked', {type: 'geojson', data: empty, maxzoom: 22});
-    map.addSource('rs-circle', {type: 'geojson', data: empty});
+    map.addSource('rs-picked', {type: 'geojson', data: empty, maxzoom: GEOJSON_MAXZOOM});
+    map.addSource('rs-circle', {type: 'geojson', data: empty, maxzoom: GEOJSON_MAXZOOM});
+    map.addSource('rs-group', {type: 'geojson', data: empty, maxzoom: GEOJSON_MAXZOOM});
+    map.addLayer({id: 'rs-group-line', type: 'line', source: 'rs-group', paint: {'line-color': mark, 'line-width': 2.4}});
     for (const [id, colour, w] of [['halo', halo, 6], ['line', mark, 3]]) {
       map.addLayer({id: `rs-picked-${id}`, type: 'line', source: 'rs-picked', paint: {'line-color': colour, 'line-width': w}});
       map.addLayer({id: `rs-circle-${id}`, type: 'line', source: 'rs-circle', filter: ['==', ['geometry-type'], 'LineString'], paint: {'line-color': colour, 'line-width': w}});
@@ -663,6 +672,7 @@ function onAction(event) {
     tray: () => openTray(!(state.tray && state.tab === id && b.closest('.insight-heading')), {tab: id, focus: true}),
     radius: () => { state.radius = Number(id); state.circle = null; renderPanelOnly(); save(); if (state.pin) { fitCircle(); countCircle(); } },
     'circle-move': () => setPicking(true), 'circle-off': () => { counting++; Object.assign(state, {pin: null, picking: false, circle: null}); update({}); }, unpick,
+    behind: () => { state.pressed = state.pressed === id ? '' : id; renderPanelOnly(); outlineGroup(); },
     'open-panel': openMobilePanel, help: () => openHelp(id),
     'crumb-country': () => open('TH'), 'crumb-province': () => open(provinceOf(state.at)), 'crumb-area': () => open(kindOf(state.at) === 'subdistrict' ? districtOf(state.at) : state.at),
     'crumb-expand': () => b.closest('.crumbs')?.classList.add('is-expanded'),

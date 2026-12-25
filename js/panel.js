@@ -47,6 +47,9 @@ function figures(c) {
   return `<div class="stats">${tile(L('คนในทะเบียน', 'Registered people'), num(f.people), L('นับจริง', 'counted'))}${tile(L('อาคารที่นับเป็นบ้าน', 'Buildings counted as homes'), c.gap ? '–' : num(f.homes), c.gap ? L('ข้อมูลอาคารไม่พอ', 'too few buildings in the data') : L(`จาก ${num(f.buildings)} หลัง`, `of ${num(f.buildings)}`))}`
     + `${tile(L('คนต่อบ้านหนึ่งหลัง', 'People per home'), dec(f.perHome), c.kind === 'country' ? L('ค่าเฉลี่ย', 'average') : L(`ทั้งประเทศ ${dec(c.country.perHome)}`, `Thailand ${dec(c.country.perHome)}`))}${tile(L('พื้นที่ที่มีคนอยู่', 'Land with people on it'), c.gap ? '–' : percent(Math.min(100, f.livedKm2 / f.landKm2 * 100)), c.gap ? L('ข้อมูลอาคารไม่พอ', 'too few buildings in the data') : L(`${km2(f.livedKm2)} ตร.กม.`, `${km2(f.livedKm2)} km²`))}</div>`;
 }
+/** The areas a pressed bar stands for, most first: each opens. rows: [[id, words]]. */
+const behind = (c, title, rows) => `<div class="behind"><p class="hint">${esc(title)}</p><ol>${rows.map(([id, words]) => `<li><button type="button" class="behind-row" data-action="open" data-id="${esc(id)}"><span>${c.areas.html(id)}</span><span class="data-number">${esc(words)}</span></button></li>`).join('')}</ol></div>`;
+const bar = ({id, name, value, width, own = false, open, more}) => `<li class="bar-item${own ? ' is-own' : ''}"><button type="button" class="bar-row" data-action="behind" data-id="${id}" aria-expanded="${open}"><span class="bar-name">${esc(name)}</span><span class="bar-value data-number">${esc(value)}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${width.toFixed(1)}%"></span></span></button>${open ? more() : ''}</li>`;
 /** Bars of the buildings that are not homes: how many people plain floor area would put in them. */
 export function outRows(f) {
   const top = Math.max(1, ...f.outByArea);
@@ -55,21 +58,27 @@ export function outRows(f) {
 function outBlock(c) {
   const f = c.figure;
   if (!f.notHomes || c.gap) return '';
-  const rows = outRows(f);
+  const rows = outRows(f), inside = c.kind === 'subdistrict' ? [] : c.kind === 'province' ? c.areas.districtsOf(c.at) : c.inside;
+  const more = i => () => {
+    if (c.kind === 'subdistrict') return `<p class="behind hint">${c.view3d === false && !c.scene ? '' : L(`ตีเส้นรอบอาคาร ${num(f.out[i])} หลังนี้บนแผนที่แล้ว`, `These ${num(f.out[i])} buildings are outlined on the map`)}</p>`;
+    const top = inside.map(id => [id, c.figures(id)?.outByArea[i] ?? 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return behind(c, L('อยู่ที่นี่มากที่สุด', 'Most of it is here'), top.map(([id, v]) => [id, bigPeople(v)]));
+  };
   return `<section class="section"><div class="section-heading"><h3>${L('ถ้าแบ่งคนตามพื้นที่อาคารทุกหลัง', 'If people were shared by every building’s floor area')}</h3></div>
 <p class="section-lead">${L(`คน <b>${bigPeople(f.byAreaOut)}</b> (${percent(f.byAreaOut / f.people * 100)}) จะไปอยู่ในอาคาร ${bigBuildings(f.notHomes)}ที่ไม่น่าใช่บ้าน หน้านี้จึงไม่นับอาคารเหล่านี้`, `<b>${bigPeople(f.byAreaOut)}</b> (${percent(f.byAreaOut / f.people * 100)}) would be placed in ${bigBuildings(f.notHomes)} that are unlikely to be homes, so this page leaves those out`)}</p>
-<ul class="bar-list out-list">${rows.map(r => `<li class="bar-row"><span class="bar-name">${esc(r.name)}</span><span class="bar-value data-number">${esc(bigPeople(r.people))}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${r.width.toFixed(1)}%"></span></span></li>`).join('')}</ul>
+<ul class="bar-list out-list">${rows.map(r => bar({id: r.id, name: r.name, value: bigPeople(r.people), width: r.width, open: c.pressed === r.id, more: more(OUT_GROUPS.findIndex(g => g.id === r.id))})).join('')}</ul>
 <p class="section-actions"><button type="button" class="link-button" data-action="tray" data-id="uses">${L('ดูจำนวนอาคารแต่ละกลุ่ม', 'See the buildings of each group')}</button></p></section>`;
 }
-/** Two bars: how much of the people each way puts in the wrong subdistrict when it knows the districts only. */
-export function missBars(pair) {
-  const top = Math.max(...pair, 1), rows = [[L('แบ่งตามพื้นที่อาคารทุกหลัง', 'By every building’s floor area'), pair[0]], [L('วิธีของหน้านี้', 'This page’s way'), pair[1]]];
-  return `<ul class="bar-list miss-bars">${rows.map(([name, v], i) => `<li class="bar-row${i ? ' is-own' : ''}"><span class="bar-name">${esc(name)}</span><span class="bar-value data-number">${percent(v)}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${(v / top * 100).toFixed(1)}%"></span></span></li>`).join('')}</ul>`;
+/** Two bars: how much of the people each way puts in the wrong subdistrict when it knows the districts only. Behind each, the provinces it misses most. */
+export function missBars(pair, c) {
+  const top = Math.max(...pair, 1), rows = [['miss-area', L('แบ่งตามพื้นที่อาคารทุกหลัง', 'By every building’s floor area')], ['miss-homes', L('วิธีของหน้านี้', 'This page’s way')]];
+  const worst = i => () => behind(c, L('จังหวัดที่ผิดมากที่สุด', 'The provinces it misses most'), Object.entries(c.method.test.provinces).sort((a, b) => b[1][i] - a[1][i]).slice(0, 5).map(([p, v]) => [p, percent(v[i])]));
+  return `<ul class="bar-list miss-bars">${rows.map(([id, name], i) => bar({id, name, value: percent(pair[i]), width: pair[i] / top * 100, own: i === 1, open: c.pressed === id, more: worst(i)})).join('')}</ul>`;
 }
 function testBlock(c) {
   const pair = c.miss.province || c.miss.country, where = c.miss.province ? place(c, c.code) : L('ทั้งประเทศ', 'the whole country'), better = pair[1] < pair[0];
   return `<section class="section"><div class="section-heading"><h3>${L(`ผลทดสอบวิธีแบ่งคน · ${esc(where)}`, `How the method tests · ${esc(where)}`)}</h3></div>
-<p class="section-lead">${L('ตัวเลขบนหน้านี้ใช้ยอดจริงของแต่ละตำบล ส่วนตอนทดสอบซ่อนยอดตำบลไว้ ให้ทายจากยอดอำเภอ แล้วดูว่าวางคนผิดตำบลกี่ %', 'This page uses the true total of every subdistrict. The test hides it: the method guesses from the district total, and the bars show the share of people it puts in the wrong subdistrict')}</p>${missBars(pair)}
+<p class="section-lead">${L('ตัวเลขบนหน้านี้ใช้ยอดจริงของแต่ละตำบล ส่วนตอนทดสอบซ่อนยอดตำบลไว้ ให้ทายจากยอดอำเภอ แล้วดูว่าวางคนผิดตำบลกี่ %', 'This page uses the true total of every subdistrict. The test hides it: the method guesses from the district total, and the bars show the share of people it puts in the wrong subdistrict')}</p>${missBars(pair, c)}
 <p class="hint">${better ? L('ยิ่งน้อยยิ่งดี', 'Less is better') : L('จังหวัดนี้ยังไม่ดีกว่าวิธีเดิม', 'In this province it is no better than before')} · <button type="button" class="link-button" data-action="tray" data-id="method">${L('วิธีคิดทีละขั้น', 'The method step by step')}</button></p></section>`;
 }
 
@@ -87,8 +96,7 @@ export function circleCard(c) {
   return card({cls: 'circle-card', eyebrow, number: figure(L('ราว', 'about'), num(about(r.people))), headline: L('คนที่มีชื่อในทะเบียนบ้าน', 'registered people'), copy: [
     L(`เด็ก 0–14 ปี ราว ${num(about(kids))} · 15–59 ปี ราว ${num(about(work))} · 60 ปีขึ้นไป ราว ${num(about(old))}`, `Aged 0–14 about ${num(about(kids))} · 15–59 about ${num(about(work))} · 60 and over about ${num(about(old))}`),
     `${L('อยู่ใน', 'In ')}${near}${r.subs.length > 3 ? L(` และอีก ${num(r.subs.length - 3)} แห่ง`, ` and ${num(r.subs.length - 3)} more`) : ''}`,
-    r.gap ? L('บางส่วนอยู่ในตำบลที่ยังไม่มีข้อมูลอาคาร จึงกระจายเท่ากันในพื้นที่', 'Part of it is in a subdistrict with too few buildings in the data, spread evenly there') : '',
-    `<span class="hint">${L('ระยะเส้นตรง ไม่ใช่ระยะเดิน · อายุใช้สัดส่วนของแต่ละตำบล · ไม่ใช่จำนวนลูกค้า', 'Straight-line distance, not walking · ages follow each subdistrict’s own mix · not a number of customers')}</span>`], extra: end});
+    r.gap ? L('บางส่วนอยู่ในตำบลที่ยังไม่มีข้อมูลอาคาร จึงกระจายเท่ากันในพื้นที่', 'Part of it is in a subdistrict with too few buildings in the data, spread evenly there') : ''], extra: end});
 }
 /** The building the reader pressed: c.picked = {people, byArea, buildings: [judged V4 buildings]}. */
 export function buildingCard(c) {
@@ -102,8 +110,7 @@ export function buildingCard(c) {
   const number = counted ? figure(tiny ? L('ไม่ถึง', 'fewer than') : L('ราว', 'about'), num(tiny ? 1 : about(p.people)), L('คน', tiny || about(p.people) === 1 ? 'person' : 'people')) : `<span class="aha-word">${L('ไม่นับเป็นบ้าน', 'Not counted as a home')}</span>`;
   return card({cls: 'building-card', eyebrow, number, headline: `${esc(what)} ${esc(size)}${esc(more)}`, copy: [
     `<b>${L('เหตุผล', 'Why')}</b> ${esc(word(WHY_WORDS[main.why]))}${main.shops ? L(` ${num(main.shops)} ร้าน หักพื้นที่ชั้นล่างออก`, ` (${num(main.shops)}); their ground floor is taken off`) : ''}`,
-    p.byArea > 0 ? L(`ถ้าแบ่งตามพื้นที่อาคารทุกหลัง จะได้${few(p.byArea)} คน`, `By every building’s floor area it would hold ${few(p.byArea)}`) : '',
-    `<span class="hint">${L('ค่าประมาณจากแบบจำลอง ไม่ใช่จำนวนคนจริงของบ้านหลังนี้', 'An estimate of the model, not a count of this household')}</span>`], extra: close});
+    p.byArea > 0 ? L(`ถ้าแบ่งตามพื้นที่อาคารทุกหลัง จะได้${few(p.byArea)} คน`, `By every building’s floor area it would hold ${few(p.byArea)}`) : ''], extra: close});
 }
 
 export function sourceLine(c) {

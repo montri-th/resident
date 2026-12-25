@@ -34,6 +34,8 @@ export const OUT_GROUPS = Object.freeze([
   {id: 'wide', th: 'อาคารกว้างตั้งแต่ 22 ม. ที่ไม่มีหลักฐานว่าเป็นบ้าน', en: 'Buildings 22 m wide or more, nothing says home'},
   {id: 'small', th: 'อาคารเล็กกว่า 20 ตร.ม.', en: 'Buildings under 20 m²'},
 ]);
+/** The group a use belongs to: js/app.js outlines the buildings of a pressed bar with it. */
+export const GROUP_OF = Object.freeze({shop: 'trade', office: 'trade', stay: 'trade', leisure: 'trade', factory: 'factory', farm: 'factory', government: 'public', health: 'public', school: 'public', transport: 'public', worship: 'worship', wide: 'wide', small: 'small'});
 /** What one building is, in words. */
 export const USE_WORDS = Object.freeze({
   home: ['บ้าน', 'Home'], block: ['อาคารพักอาศัย', 'Residential building'], condo: ['คอนโดมิเนียม', 'Condominium'], flat: ['อพาร์ตเมนต์หรือหอพัก', 'Apartments or dormitory'], mixed: ['บ้านที่มีร้านค้าชั้นล่าง', 'Home over a shop'],
