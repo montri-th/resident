@@ -1,0 +1,11 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "resident",
+ "builtOn": "2026-12-25",
+ "sources": [
+  {"id": "civil-register", "th": "คนในทะเบียนราษฎรรายตำบล · กรมการปกครอง ผ่าน CityMETER", "en": "Registered population by subdistrict · Department of Provincial Administration, through CityMETER", "cycle": "monthly", "newest": "2026-11", "readOn": null, "lateAfterDays": 75, "lane": "A", "uses": ["count", "map", "answer"], "from": {"newest": "data/method.json#people.period", "cycle": "hub:docs/time-series/plan.json#dataContracts.productionSeries[id=PS-POP].mode = MONTH"}, "files": ["data/areas.json", "data/subdistricts.json", "data/cells/*", "data/homes/*"]},
+  {"id": "buildings", "th": "อาคาร Building V4 · CityMETER", "en": "Buildings V4 · CityMETER", "cycle": "unknown", "newest": null, "readOn": "2026-12-25", "lateAfterDays": null, "lane": "A", "uses": ["count", "map"], "from": {"readOn": "data/method.json#buildings.readOn"}},
+  {"id": "openstreetmap", "th": "การใช้อาคารและที่ดิน · OpenStreetMap", "en": "Use of buildings and land · OpenStreetMap", "cycle": "unknown", "newest": "2026-12-24", "readOn": null, "lateAfterDays": null, "lane": "A", "uses": ["map"], "from": {"newest": "data/method.json#evidence.openstreetmap.dataTo"}},
+  {"id": "administrativearea-civil-register", "th": "คนในทะเบียนราษฎรรายเดือน · กรมการปกครอง", "en": "Registered population by month · Department of Provincial Administration", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "A", "uses": ["population", "trend-summary"], "of": {"demo": "administrativearea", "source": "civil-register"}}
+ ]
+}

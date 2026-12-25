@@ -12,7 +12,7 @@ const cells = new Map(provinces.map(p => [p, readCells(bytes(`data/cells/${p}.bi
 
 test('every data file is in the record with its size and SHA-256, and nothing else is', () => {
   const found = [];
-  for (const d of ['', 'cells/', 'homes/']) for (const f of readdirSync(new URL(`data/${d}`, root))) if (statSync(new URL(`data/${d}${f}`, root)).isFile() && !['method.json', 'LICENSE.md'].includes(f)) found.push(`${d}${f}`);
+  for (const d of ['', 'cells/', 'homes/']) for (const f of readdirSync(new URL(`data/${d}`, root))) if (statSync(new URL(`data/${d}${f}`, root)).isFile() && !['method.json', 'LICENSE.md', 'freshness.json'].includes(f)) found.push(`${d}${f}`);
   assert.deepEqual(Object.keys(method.files).sort(), found.sort());
   for (const [name, r] of Object.entries(method.files)) {
     const b = Buffer.from(bytes(`data/${name}`));
@@ -97,6 +97,6 @@ test('the test of the method: better than plain floor area in the country, in th
 test('the demo stays inside the portal’s file budget', () => {
   const walk = d => readdirSync(new URL(d, root), {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
   const once = ['index.html', 'site.webmanifest', 'DATA_METHOD.md', 'PRODUCT_STATEMENT.md', 'design-intent.json'].length + walk('data/').length, twice = [...walk('assets/'), ...walk('js/')].filter(f => !f.startsWith('js/shell/') && !f.startsWith('assets/lds/')).length + readdirSync(root).filter(f => f.endsWith('.css')).length;
-  assert.ok(once + twice * 2 <= 250 + 4,       // js/look.js and market.css, twice each, came with the family’s shell 0.9.0
+  assert.ok(once + twice * 2 <= 250 + 4 + 1,   // js/look.js and market.css, twice each, came with the family’s shell 0.9.0; data/freshness.json
     `${once + twice * 2} files`);
 });

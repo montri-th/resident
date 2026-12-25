@@ -1,6 +1,6 @@
 # CityMETER · Resident
 
-> Where registered people live in Thailand, down to each building: the civil register of November 2026 (65,627,487 people, 7,436 subdistricts) shared over the buildings that should be homes. A Landometer CityMETER research demo, release 0.1.6 (2026-12-25).
+> Where registered people live in Thailand, down to each building: the civil register of November 2026 (65,627,487 people, 7,436 subdistricts) shared over the buildings that should be homes. A Landometer CityMETER research demo, release 0.1.7 (2026-12-25).
 
 Languages: Thai (source) and English (?lang=en). Every figure is the same in both.
 
