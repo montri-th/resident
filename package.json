@@ -1,0 +1,10 @@
+{
+  "name": "citymeter-resident",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 scripts/build-pages.py --check && node --test"
+  },
+  "description": "CityMETER · Resident — where the registered people of Thailand live, down to each building: a modelled sharing of every subdistrict's register over the buildings that should be homes, tested on the register itself; circles by age; Thai and English"
+}

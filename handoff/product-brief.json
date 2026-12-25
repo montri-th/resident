@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "product-brief",
+  "productId": "citymeter-resident",
+  "productVersion": "0.1.0",
+  "releaseTag": "20261225-r1",
+  "updatedOn": "2026-12-25",
+  "repository": "https://github.com/montri-th/resident",
+  "liveUrl": "https://montri-th.github.io/resident/",
+  "group": {"value": "Living"},
+  "delivery": {"cacheTag": "?v=20261225-r1", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
+  "question": {
+    "th": "คนในทะเบียนบ้านอยู่ตรงไหนของพื้นที่ และรอบจุดนี้มีกี่คน",
+    "en": "Where in an area do its registered people live, and how many are round a point?"
+  },
+  "statement": "modelled",
+  "notA": ["people who actually live there", "customers", "visitors or footfall"],
+  "levels": ["country", "province", "district", "subdistrict", "building"],
+  "measures": ["registered people", "people per km²", "people of a building (modelled)", "people per home", "people in a circle, by age (modelled)"],
+  "provenance": {
+    "people": "civil registration (Department of Provincial Administration) via CityMETER production, November 2026, by subdistrict",
+    "buildings": "CityMETER Building V4, read 2026-12-25",
+    "use": "OpenStreetMap to 2026-12-24 (ODbL 1.0) and 41 CityMETER demo datasets pinned in data/method.json",
+    "boundary": "CityMETER production base: 77 provinces, 928 districts, 7,436 subdistricts"
+  },
+  "method": {
+    "rules": "resident-rules/1",
+    "start": "the register of every subdistrict; its homes add up to it exactly",
+    "test": "subdistrict totals hidden, district totals given: 7.39 % of people misplaced, against 13.23 % by every building's floor area"
+  },
+  "states": {
+    "noBuildings": "24 subdistricts (170,769 people): shown as a whole only",
+    "notCounted": "a building with evidence of another use, too wide or too small for a home",
+    "missing": "“–” with the reason, never 0"
+  },
+  "nonMapReading": "the table and the comparison list under the map: the same areas, order and figures",
+  "languages": ["th", "en"],
+  "discovery": {"robots": "noindex, nofollow"}
+}

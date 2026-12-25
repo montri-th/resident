@@ -1,0 +1,36 @@
+{
+  "artifact": "CityMETER Resident — a map of where registered people live, from the country down to each 3D building of a subdistrict, with the reason for every building, a test of the method on the register itself, and people counted by age round any point",
+  "productVersion": "0.1.0",
+  "group": "Living",
+  "updatedOn": "2026-12-25",
+  "ldsVersion": "0.9.7",
+  "release": "v0.9.7-owner.1",
+  "revision": "standalone-0.9.7-r1",
+  "colorSetId": "color-srgb-10",
+  "baseDocumentSha256": "d3085cbc0a50195f1cbf0c77b1d77c0d19b84364daf2948eb367348d65432d96",
+  "locationIntelligenceProfileSha256": "5d4856041709735d3a04d4a510a88b551df86c211fdcab8a0707e8fe7c9efc3b",
+  "scaleFamilies": ["density.area", "count", "density.household"],
+  "fontRoles": {"body": "Bai Jamjuree", "headingsThai": "IBM Plex Sans Thai Looped", "headingsEnglish": "Arvo", "counts": "JetBrains Mono"},
+  "question": "Where in an area do its registered people live, and how many are round a point?",
+  "controls": "Where people are or people per home; districts or subdistricts of a province; in a subdistrict this page's way or plain floor area; 3D on or off; a circle of 500 m, 1, 3 or 5 km; a tray with three views (compare areas, what the buildings are, method and test) and a table.",
+  "routes": {"th": "./", "en": "./?lang=en"},
+  "coverage": "Thailand, 77 provinces, 928 districts and 7,436 subdistricts; buildings of 7,412 subdistricts; registered people of November 2026.",
+  "projection": "MapLibre (Web Mercator), display only",
+  "sceneFamily": "area",
+  "sceneFamilyReason": "The reader opens a subdistrict: an outline with every building in it, seen by the family's architectural-model camera (pitch 60, bearing 28, field of view 14). Reference page: Commercial District.",
+  "sceneFamilyDifference": "Buildings inside the outline take the data colour, because people per building is the data of this page; proposed to the owner as an option of the area family.",
+  "colorDirection": "density.area: people per km² of a square, darker is denser. count: people of a building, darker is more. density.household: people per home. Fixed national scales, logarithmic, all 41 exact samples, ends marked ≤ and ≥, the same HEX on both themes.",
+  "states": "not a home = the neutral no-data tone and the words «ไม่นับเป็นบ้าน»; no usable building data = “–” with its reason; a square without people = no colour; never a data colour, never 0",
+  "firstAha": {
+    "th": "ครึ่งหนึ่งของคนในทะเบียนอยู่บนพื้นที่ 1.3% ของประเทศ",
+    "en": "Half of the registered people live on 1.3% of the country"
+  },
+  "accessibility": [
+    "a table for every map view",
+    "search, tabs, switches and the sheet work with the keyboard",
+    "a building's people and reason are read in the panel in words",
+    "reduced motion respected",
+    "Escape clears the point or the building, then goes up a level",
+    "Thai names marked lang=th on the English page"
+  ]
+}

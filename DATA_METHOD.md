@@ -1,0 +1,107 @@
+# CityMETER · Resident — data method
+
+Release 0.1.0 · 25 December 2026 · rule set `resident-rules/1`
+
+The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
+
+## What the figures are
+
+| Figure | Kind | How it reads on the page |
+| --- | --- | --- |
+| People of the country, a province, a district or a subdistrict | counted by the register | a plain number |
+| People of a building, of a square or in a circle | modelled | “about” / «ราว» |
+| Homes, buildings by use, land with people on it | modelled from evidence of use and size | a plain number, named as buildings counted as homes |
+
+A person here is a name in a house register in November 2026: the register's total (`t_tot`), with non-Thai nationals, the central house register and people moving. It is not the number who actually live there. Tenants, students and workers who did not move their registration are missing. It is never customers, visitors or footfall.
+
+## Sources
+
+| Input | Source | Date | Terms |
+| --- | --- | --- | --- |
+| People of 7,436 subdistricts, 65,627,487 in all | Civil registration, Department of Provincial Administration, via CityMETER production | November 2026 | as published by CityMETER |
+| Ages 0–14, 15–59, 60 and over by subdistrict | CityMETER · Population `data/subdistricts` @ `d2dd3a2` | November 2026 | as published there |
+| 29,849,694 building footprints with floors | CityMETER Building V4 (3D-GloBFP, CC BY 4.0, with Open Buildings v3 where it has none), production tiles at zoom 12 | read 25 December 2026 | attribution |
+| Building types, land outlines and places | OpenStreetMap, Geofabrik extract `thailand-261224.osm.pbf`, SHA-256 `b35330c2…d580ed` | data to 24 December 2026 21:21 UTC | ODbL 1.0, © OpenStreetMap contributors |
+| Places with a known use | 41 CityMETER demo datasets, pinned by commit in `data/method.json` | commits of 25 December 2026 | as published there |
+| Outlines on the map | Administrative Area (provinces), Pharmacy frames (districts, subdistricts) | read by relative address | for navigation, not legal boundaries |
+
+The tiles hold 0.05 % fewer buildings than the production table counts. In 21 subdistricts the difference passes 0.5 % (3.6 % at most).
+
+## The model
+
+`people(building) = people(subdistrict) × weight(building) ÷ sum of the weights of the subdistrict`
+
+- The subdistrict's own total is always used, so the people of its buildings add up to its register exactly. District totals are used in the test only.
+- The weight of a home is the square root of its home floor area: a home four times larger gets twice the people.
+- A registered condominium, or apartments of five floors or more, weighs 0.015 × floor area when that is more than the square root. A tower on a podium is drawn as one box, so above the 8th floor at most 1,500 m² a floor counts.
+- Floors are capped by width, because the height model overstates narrow buildings: under 9 m wide 5 floors, under 12 m 8, under 15 m 12, under 20 m 20. Above the 30th floor six in ten floors count: registered condominiums whose box is 85 m or taller have about a fifth fewer floors than the data says, the tallest a third fewer.
+
+Which buildings are homes — the first rule that applies decides:
+
+| Order | Rule | Result |
+| --- | --- | --- |
+| 1 | A registered condominium stands here and the building has 4 floors or more | home |
+| 2 | OpenStreetMap says what the building is | as it says |
+| 3 | A place of a CityMETER dataset or OpenStreetMap stands on the building | not a home; in a row of shophouses one unit only |
+| 4 | The building stands in the outline of a school, temple, factory, mall or government site | not a home |
+| 5 | Right beside a school, temple or hospital whose outline nobody mapped (up to 60 m, by size) | not a home |
+| 6 | 22 m wide or more and nothing says home | not a home |
+| 7 | Footprint under 20 m² | not a home |
+| 8 | Shops on the ground floor | 80 m² per shop comes off; a one-floor shop of up to 400 m² leaves altogether |
+
+Of the buildings read, 27,271,049 count as homes and 2,577,680 do not. In the 24 subdistricts below nothing is said about single buildings.
+
+## The test
+
+Nobody has a true count of people by house, so the test uses the register one level up. The subdistrict totals are hidden, each way of sharing is given the district totals only, and its guess for every subdistrict is compared with the register. “Misplaced” is the share of people put in the wrong subdistrict.
+
+| Way of sharing | 77 provinces | 13 provinces the values were set on | 64 provinces never used |
+| --- | ---: | ---: | ---: |
+| Land area of the subdistrict | 21.41 % | 22.25 % | 21.00 % |
+| Floor area, every building | 13.23 % | 13.52 % | 13.10 % |
+| Floor area, homes only | 11.07 % | 10.27 % | 11.46 % |
+| Square root of floor area, every building | 7.79 % | 7.69 % | 7.83 % |
+| Square root of floor area, homes only (this release) | 7.39 % | 6.96 % | 7.59 % |
+
+- 7,429 subdistricts take part. Five have no building table and two are alone in their district.
+- This release does better than plain floor area in 74 of 77 provinces. It does not in Nakhon Phanom, Narathiwat and Phuket.
+- The square root does most of the work at this level. Leaving out other uses adds little between subdistricts and matters inside them: without it 5,849,003 people would still sit in buildings that are not homes.
+- The test reaches subdistricts. It says nothing about a single house.
+
+## Subdistricts without usable buildings
+
+In 24 subdistricts (170,769 people) Building V4 has no buildings or almost none; five of them have no table at all. Their people are not placed in buildings. They are spread evenly over residential land of OpenStreetMap (15 subdistricts) or over the whole subdistrict (9), and `data/method.json#gaps` names each one. The page shows “–” for their homes, never 0.
+
+## Files
+
+| File | Holds |
+| --- | --- |
+| `data/areas.json`, `data/subdistricts.json` | people, homes, buildings, land with a home on it, the least land that holds half of the people, buildings left out by reason, ages and the people without a building, for every area |
+| `data/cells/<PROVINCE>.bin` (`RSC1`) | people by subdistrict and square of 3 arc-seconds (about 90 m), counted from 97°E 21°N, 10,800 columns; tenths of a person |
+| `data/cells/TH.bin` (`RSN1`) | the country in squares of 60 arc-seconds (about 1.8 km) |
+| `data/homes/<PROVINCE>.bin` (`RSH1`) | for every subdistrict its people, sum of weights, floor area and tile id, and the buildings whose use is known |
+| `data/method.json` | parameters, test, gaps, pinned sources, and the size and SHA-256 of every file |
+
+A square without people has no record: it is not a zero. The page reads the buildings of an open subdistrict from production tiles, judges each with the same rules (`js/model.js`) and the records of `data/homes`, and shares the people with the published sum of weights. In แขวงสีลม 96 % of the buildings come out within 20 % of the national run and the total within 3 %.
+
+A circle counts each square by quarters: a quarter is in when its centre is. Against buildings added one by one round 493 places, half of the 1 km circles are within 0.4 % and nine in ten within 1.2 %; at 3 km 0.1 % and 0.3 %. Ages in a circle follow the mix of each subdistrict it touches.
+
+## Limits
+
+- A figure for one building is an estimate. Read areas, or circles of 500 m and more.
+- Where OpenStreetMap is thin, buildings without evidence count as homes by their size.
+- Second homes and empty homes get people like any other home.
+- Heights come from a model and are wrong for single buildings.
+- Building V4, the register and the evidence have different dates.
+
+## Colours
+
+`density.area` for people per km² (100 to 30,000 in squares; 3 to 10,000 for the country), `count` for people in a building (1 to 100) and `density.household` for people per home (1.5 to 8). Each scale is fixed for the whole country, logarithmic, with all 41 LDS 0.9.7 samples, the same HEX on both themes and ends marked ≤ and ≥.
+
+## Rebuild
+
+The scripts are in `scripts/model`, numbered in order. They need the production tables and tiles, the OpenStreetMap extract and the pinned datasets in a working folder outside this repository (`RES_WORK`), a clone of Population (`RES_POPULATION`), Python with numpy, scipy, shapely and osmium, and a C compiler for `mvtfast.c`. `tests/data.test.js` checks what they wrote.
+
+## Terms of the data in this repository
+
+`data/homes` and `data/cells` use OpenStreetMap as evidence of what buildings are for. © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Whoever reuses these files outside this demo should have the terms checked first; this note is not legal advice.

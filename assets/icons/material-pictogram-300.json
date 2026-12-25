@@ -1,0 +1,386 @@
+{
+  "family": "LDS Material Symbols Rounded Pictogram",
+  "file": "material-pictogram-300.woff2",
+  "bytes": 11868,
+  "sha256": "314416790f0180f4591684a1b9073a820a4d1fd4d8b76986c10626fa65cf5f53",
+  "source": "google/material-design-icons variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf",
+  "sourceSha256": "7e74e36533ccee12c2b81e75bfcf3ccf123d3bb7e7e46d65d94445f23db0c97c",
+  "license": "Apache-2.0 (assets/icons/material-symbols-Apache-2.0.txt)",
+  "axes": {
+    "FILL": 0,
+    "wght": 300,
+    "GRAD": 0,
+    "opsz": 24
+  },
+  "glyphs": {
+    "area": {
+      "name": "map",
+      "codepoint": "U+E55B"
+    },
+    "province": {
+      "name": "location_city",
+      "codepoint": "U+E7F1"
+    },
+    "segment": {
+      "name": "category",
+      "codepoint": "U+E72C"
+    },
+    "ai": {
+      "name": "auto_awesome",
+      "codepoint": "U+E65F"
+    },
+    "streetview": {
+      "name": "streetview",
+      "codepoint": "U+E56E"
+    },
+    "maps": {
+      "name": "location_on",
+      "codepoint": "U+E0C8"
+    },
+    "building": {
+      "name": "apartment",
+      "codepoint": "U+EA40"
+    },
+    "school": {
+      "name": "school",
+      "codepoint": "U+E80C"
+    },
+    "students": {
+      "name": "groups",
+      "codepoint": "U+F233"
+    },
+    "teacher": {
+      "name": "co_present",
+      "codepoint": "U+EAF0"
+    },
+    "classroom": {
+      "name": "meeting_room",
+      "codepoint": "U+EB4F"
+    },
+    "level": {
+      "name": "stairs",
+      "codepoint": "U+F1A9"
+    },
+    "fee": {
+      "name": "payments",
+      "codepoint": "U+EF63"
+    },
+    "quality": {
+      "name": "verified",
+      "codepoint": "U+EF76"
+    },
+    "programme": {
+      "name": "menu_book",
+      "codepoint": "U+EA19"
+    },
+    "history": {
+      "name": "trending_up",
+      "codepoint": "U+E8E5"
+    },
+    "aff": {
+      "name": "account_tree",
+      "codepoint": "U+E97A"
+    },
+    "closed": {
+      "name": "event_busy",
+      "codepoint": "U+E615"
+    },
+    "rail": {
+      "name": "train",
+      "codepoint": "U+E570"
+    },
+    "compare": {
+      "name": "compare_arrows",
+      "codepoint": "U+E915"
+    },
+    "sea": {
+      "name": "waves",
+      "codepoint": "U+E176"
+    },
+    "elevation": {
+      "name": "landscape",
+      "codepoint": "U+E564"
+    },
+    "relief": {
+      "name": "height",
+      "codepoint": "U+EA16"
+    },
+    "forest": {
+      "name": "forest",
+      "codepoint": "U+EA99"
+    },
+    "rank": {
+      "name": "leaderboard",
+      "codepoint": "U+F20C"
+    },
+    "date": {
+      "name": "event",
+      "codepoint": "U+E878"
+    },
+    "distance": {
+      "name": "straighten",
+      "codepoint": "U+E41C"
+    },
+    "construction": {
+      "name": "construction",
+      "codepoint": "U+EA3C"
+    },
+    "dataset": {
+      "name": "database",
+      "codepoint": "U+F20E"
+    },
+    "learning": {
+      "name": "auto_stories",
+      "codepoint": "U+E666"
+    },
+    "tutor": {
+      "name": "edit_note",
+      "codepoint": "U+E745"
+    },
+    "language": {
+      "name": "translate",
+      "codepoint": "U+E8E2"
+    },
+    "arts": {
+      "name": "palette",
+      "codepoint": "U+E40A"
+    },
+    "child": {
+      "name": "child_care",
+      "codepoint": "U+EB41"
+    },
+    "hotel": {
+      "name": "bed",
+      "codepoint": "U+EFDF"
+    },
+    "estate": {
+      "name": "warehouse",
+      "codepoint": "U+EBB8"
+    },
+    "office": {
+      "name": "corporate_fare",
+      "codepoint": "U+F1D0"
+    },
+    "venue": {
+      "name": "local_mall",
+      "codepoint": "U+E54C"
+    },
+    "camera": {
+      "name": "photo_camera",
+      "codepoint": "U+E412"
+    },
+    "factory": {
+      "name": "factory",
+      "codepoint": "U+EBBC"
+    },
+    "fitness": {
+      "name": "fitness_center",
+      "codepoint": "U+EB43"
+    },
+    "grocery": {
+      "name": "local_grocery_store",
+      "codepoint": "U+E8CC"
+    },
+    "brand": {
+      "name": "diamond",
+      "codepoint": "U+EAD5"
+    },
+    "pharmacy": {
+      "name": "local_pharmacy",
+      "codepoint": "U+E550"
+    },
+    "restaurant": {
+      "name": "restaurant",
+      "codepoint": "U+E56C"
+    },
+    "gov": {
+      "name": "account_balance",
+      "codepoint": "U+E84F"
+    },
+    "hospital": {
+      "name": "local_hospital",
+      "codepoint": "U+E548"
+    },
+    "university": {
+      "name": "history_edu",
+      "codepoint": "U+EA3E"
+    },
+    "home": {
+      "name": "home",
+      "codepoint": "U+E9B2"
+    },
+    "luggage": {
+      "name": "luggage",
+      "codepoint": "U+F235"
+    },
+    "trade": {
+      "name": "payments",
+      "codepoint": "U+EF63"
+    },
+    "park": {
+      "name": "park",
+      "codepoint": "U+EA63"
+    },
+    "bank": {
+      "name": "savings",
+      "codepoint": "U+E2EB"
+    },
+    "optical": {
+      "name": "eyeglasses",
+      "codepoint": "U+F6EE"
+    },
+    "salon": {
+      "name": "content_cut",
+      "codepoint": "U+E14E"
+    },
+    "nail": {
+      "name": "back_hand",
+      "codepoint": "U+E764"
+    },
+    "pet": {
+      "name": "pets",
+      "codepoint": "U+E91D"
+    },
+    "car": {
+      "name": "car_repair",
+      "codepoint": "U+EA56"
+    },
+    "services": {
+      "name": "devices",
+      "codepoint": "U+E326"
+    },
+    "furniture": {
+      "name": "chair",
+      "codepoint": "U+EFED"
+    },
+    "gold": {
+      "name": "toll",
+      "codepoint": "U+E8E0"
+    },
+    "apparel": {
+      "name": "apparel",
+      "codepoint": "U+EF7B"
+    },
+    "beauty": {
+      "name": "health_and_beauty",
+      "codepoint": "U+EF9D"
+    },
+    "sport": {
+      "name": "sports_basketball",
+      "codepoint": "U+EA26"
+    },
+    "hobby": {
+      "name": "interests",
+      "codepoint": "U+E7C8"
+    },
+    "clinic": {
+      "name": "dermatology",
+      "codepoint": "U+E0A7"
+    },
+    "massage": {
+      "name": "spa",
+      "codepoint": "U+EB4C"
+    },
+    "playground": {
+      "name": "attractions",
+      "codepoint": "U+EA52"
+    },
+    "museum": {
+      "name": "museum",
+      "codepoint": "U+EA36"
+    },
+    "cinema": {
+      "name": "movie",
+      "codepoint": "U+E404"
+    },
+    "temple": {
+      "name": "temple_buddhist",
+      "codepoint": "U+EAB3"
+    },
+    "housing": {
+      "name": "holiday_village",
+      "codepoint": "U+E58A"
+    },
+    "tour": {
+      "name": "tour",
+      "codepoint": "U+EF75"
+    },
+    "market": {
+      "name": "storefront",
+      "codepoint": "U+EA12"
+    },
+    "fuel": {
+      "name": "local_gas_station",
+      "codepoint": "U+E546"
+    },
+    "railway": {
+      "name": "directions_railway",
+      "codepoint": "U+EFF8"
+    },
+    "busstation": {
+      "name": "departure_board",
+      "codepoint": "U+E576"
+    },
+    "flight": {
+      "name": "flight",
+      "codepoint": "U+E539"
+    },
+    "boat": {
+      "name": "directions_boat",
+      "codepoint": "U+EFF5"
+    },
+    "bus": {
+      "name": "directions_bus",
+      "codepoint": "U+EFF6"
+    },
+    "moto": {
+      "name": "two_wheeler",
+      "codepoint": "U+E9F9"
+    },
+    "up": {
+      "name": "trending_up",
+      "codepoint": "U+E8E5"
+    },
+    "down": {
+      "name": "trending_down",
+      "codepoint": "U+E8E3"
+    },
+    "flat": {
+      "name": "trending_flat",
+      "codepoint": "U+E8E4"
+    },
+    "vehicle": {
+      "name": "directions_car",
+      "codepoint": "U+EFF7"
+    },
+    "people": {
+      "name": "diversity_3",
+      "codepoint": "U+F8D9"
+    },
+    "wallet": {
+      "name": "account_balance_wallet",
+      "codepoint": "U+E850"
+    },
+    "road": {
+      "name": "add_road",
+      "codepoint": "U+EF3B"
+    },
+    "economy": {
+      "name": "monitoring",
+      "codepoint": "U+F190"
+    },
+    "family": {
+      "name": "family_restroom",
+      "codepoint": "U+F1A2"
+    },
+    "work": {
+      "name": "work",
+      "codepoint": "U+E943"
+    },
+    "shopping": {
+      "name": "shopping_bag",
+      "codepoint": "U+F1CC"
+    }
+  },
+  "status": "test exception to LDS nav-7 (owner 2026-10-22), the glyph table of Commercial District 0.8.0 plus the roles of Administrative Area 0.2.0; nav-7 subset unchanged"
+}

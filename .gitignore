@@ -1,0 +1,10 @@
+node_modules/
+.handoff-stage/
+evidence/
+*.xlsx
+.DS_Store
+handoff/handoff-manifest.json
+__pycache__/
+.cache/
+work/
+*.so
