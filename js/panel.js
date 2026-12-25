@@ -6,7 +6,7 @@
  * carry on in Google → one source line. The register's own totals are plain numbers; what the model says reads «ราว».
  */
 import {EN, esc, insideWord, kindOf, L, levelWord, parentOf} from './areas.js';
-import {about, bigBuildings, bigPeople, dec, km2, MONTH, num, OUT_GROUPS, percent, USE_WORDS, useOf, WHY_WORDS, word} from './words.js';
+import {about, bigBuildings, bigPeople, dec, km2, mainPart, MONTH, num, OUT_GROUPS, percent, USE_WORDS, useOf, WHY_WORDS, word} from './words.js';
 import {actionBar} from './ask.js';
 import {RADII} from './address.js';
 import {trendFold} from './trend-view.js';
@@ -98,19 +98,22 @@ export function circleCard(c) {
     `${L('อยู่ใน', 'In ')}${near}${r.subs.length > 3 ? L(` และอีก ${num(r.subs.length - 3)} แห่ง`, ` and ${num(r.subs.length - 3)} more`) : ''}`,
     r.gap ? L('บางส่วนอยู่ในตำบลที่ยังไม่มีข้อมูลอาคาร จึงกระจายเท่ากันในพื้นที่', 'Part of it is in a subdistrict with too few buildings in the data, spread evenly there') : ''], extra: end});
 }
+const floorAreaOf = p => p.buildings.reduce((s, b) => s + (b.counted ?? b.gfa), 0);
+const reasonOf = b => `${word(WHY_WORDS[b.why])}${b.shops ? L(` ${num(b.shops)} ร้าน หักพื้นที่ชั้นล่างออก`, ` (${num(b.shops)}); their ground floor is taken off`) : ''}`;
 /** The building the reader pressed: c.picked = {people, byArea, buildings: [judged V4 buildings]}. */
 export function buildingCard(c) {
   const p = c.picked;
   if (!p || c.kind !== 'subdistrict') return '';
-  const close = `<p class="aha-links"><button type="button" class="btn quiet" data-action="unpick">${L('เลิกเลือกอาคาร', 'Clear the building')}</button></p>`, eyebrow = L('อาคารที่เลือก', 'The building you pressed');
-  if (!p.buildings?.length) return card({cls: 'building-card', eyebrow, headline: L('อาคารนี้มีใน OpenStreetMap แต่ไม่มีใน Building V4 จึงไม่มีคนในแบบจำลอง', 'OpenStreetMap has this building and Building V4 does not, so the model puts nobody here'), extra: close});
-  const main = [...p.buildings].sort((a, b) => b.gfa - a.gfa)[0], gfa = p.buildings.reduce((s, b) => s + (b.counted ?? b.gfa), 0), what = word(USE_WORDS[useOf(main)]), floors = main.floors;
+  const clear = `<p class="aha-links"><button type="button" class="btn quiet" data-action="unpick">${L('เลิกเลือกอาคาร', 'Clear the building')}</button></p>`, eyebrow = L('อาคารที่เลือก', 'The building you pressed');
+  if (!p.buildings?.length) return card({cls: 'building-card', eyebrow, headline: L('อาคารนี้มีใน OpenStreetMap แต่ไม่มีใน Building V4 จึงไม่มีคนในแบบจำลอง', 'OpenStreetMap has this building and Building V4 does not, so the model puts nobody here'), extra: clear});
+  const main = mainPart(p.buildings), gfa = floorAreaOf(p), what = word(USE_WORDS[useOf(main)]), floors = main.floors;
   const size = L(`ราว ${num(floors)} ชั้น พื้นที่ใช้สอยราว ${num(about(gfa))} ตร.ม.`, `of about ${num(floors)} floor${floors > 1 ? 's' : ''}, about ${num(about(gfa))} m² of floor area`), more = p.buildings.length > 1 ? L(` รวม ${num(p.buildings.length)} ส่วนใน Building V4`, `, ${num(p.buildings.length)} parts in Building V4`) : '';
   const counted = p.people > 0, tiny = p.people < 0.95, few = v => (v < 0.95 ? L('ไม่ถึง 1', 'fewer than 1') : L(`ราว ${num(about(v))}`, `about ${num(about(v))}`));
   const number = counted ? figure(tiny ? L('ไม่ถึง', 'fewer than') : L('ราว', 'about'), num(tiny ? 1 : about(p.people)), L('คน', tiny || about(p.people) === 1 ? 'person' : 'people')) : `<span class="aha-word">${L('ไม่นับเป็นบ้าน', 'Not counted as a home')}</span>`;
   return card({cls: 'building-card', eyebrow, number, headline: `${esc(what)} ${esc(size)}${esc(more)}`, copy: [
-    `<b>${L('เหตุผล', 'Why')}</b> ${esc(word(WHY_WORDS[main.why]))}${main.shops ? L(` ${num(main.shops)} ร้าน หักพื้นที่ชั้นล่างออก`, ` (${num(main.shops)}); their ground floor is taken off`) : ''}`,
-    p.byArea > 0 ? L(`ถ้าแบ่งตามพื้นที่อาคารทุกหลัง จะได้${few(p.byArea)} คน`, `By every building’s floor area it would hold ${few(p.byArea)}`) : ''], extra: close});
+    `<b>${L('เหตุผล', 'Why')}</b> ${esc(reasonOf(main))}`,
+    p.byArea > 0 ? L(`ถ้าแบ่งตามพื้นที่อาคารทุกหลัง จะได้${few(p.byArea)} คน`, `By every building’s floor area it would hold ${few(p.byArea)}`) : ''],
+    extra: clear});
 }
 
 export function sourceLine(c) {

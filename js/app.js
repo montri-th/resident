@@ -19,7 +19,7 @@ import {agesOf, contextOf, createFigures, mapLevelOf} from './context.js';
 import {CELLS, COUNTRY_CELLS, peopleWithin} from './model.js';
 import {cellKm2, circleRing, factorAt, picture, scaleOf, squares} from './grid.js';
 import {PEOPLE, PER_HOME, rampLegendHTML} from './scales.js';
-import {paintPeople, readUnits} from './buildings.js';
+import {paintPeople, pieceAt, readUnits} from './buildings.js';
 import {CITY_LAYER, installMassing} from './massing.js';
 import {installVenueXray} from './shell/venue-xray.js';
 import {applyPreset, fitPitched} from './shell/camera.js';
@@ -27,7 +27,7 @@ import {renderPanel, shortFinding} from './panel.js';
 import {tableHeads, tableRows, TRAY_TABS, trayView} from './tray.js';
 import {contextFile, registerDoc} from './trend-view.js';
 import {wireTrend} from './shell/trend.js';
-import {about, dec, GROUP_OF, MONTH, num, USE_WORDS, useOf, word} from './words.js';
+import {about, dec, GROUP_OF, mainPart, MONTH, num, USE_WORDS, useOf, word} from './words.js';
 import {cssVar, flag, GEOJSON_MAXZOOM, installAreaLabels, installLayers, paintStates, setFrame, setLevel} from './maplayers.js';
 import {MIN_ZOOM, THAILAND, thailandShift} from './bounds.js';
 import {loadMapLibrary} from './shell/vendors.js';
@@ -41,14 +41,14 @@ import {pageTitle} from './shell/title.js';
 const $ = id => document.getElementById(id);
 const VERSION = new URL(import.meta.url).search.slice(1);
 const THEME_KEY = 'citymeter-resident-theme';
-const PAGE_SIZE = 50, OPEN_ZOOM = 15.4, BIG = 12000, REACH_M = 1800;
+const PAGE_SIZE = 50, OPEN_ZOOM = 15.4, BUILDING_ZOOM = 17, BIG = 12000, REACH_M = 1800;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
 const capital = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 const state = {
   at: 'TH', show: 'cells', how: 'homes', by: 'district', pin: null, radius: 1000, view3d: true, tableOpen: false, page: 0, tray: false, tab: 'areas',
-  picking: false, circle: null, picked: null, pickedId: null, pressed: '', trend: {open: false, chip: 'all', code: '', doc: null, failed: false},
+  picking: false, circle: null, picked: null, pickedId: null, building: null, pressed: '', trend: {open: false, chip: 'all', code: '', doc: null, failed: false},
   method: null, areasDoc: null, subsDoc: null, subsReady: false, areas: null, figures: null, provincesGeo: null, country: null,
   frames: new Map(), cells: new Map(), homes: new Map(), loading: new Map(),
   map: null, loaded: false, mapTheme: '', budget: mapBudget(), labels: null, fills: new Map(), massing: null, xray: null, tileTemplate: '', scene: null, sceneFor: '', drawnFor: '', pictureKey: '', grid: null,
@@ -58,7 +58,7 @@ const state = {
 /* ---------- address (js/address.js) ---------- */
 let provinceByDistrict = new Map();
 const provinceOfDistrict = code => provinceByDistrict.get(code);
-const nav = createNavigator(createCodec(codecOptions(provinceOfDistrict)), {onPop: own => { restore(own); open(state.at, {fromHistory: true}); countCircle(); }});
+const nav = createNavigator(createCodec(codecOptions(provinceOfDistrict)), {onPop: own => { restore(own); setPicked(null); open(state.at, {fromHistory: true}); openAddressed(); countCircle(); }});
 const save = () => nav.commit(writeAddress(state));
 function restore(own) {
   const {tab, ...rest} = readAddress(own, {provinces: state.areas.provinces, provinceOfDistrict});
@@ -75,7 +75,7 @@ const isGap = () => subOpen() && Boolean(state.method.gaps[codeOf(state.at)]);
 async function open(at, {fromHistory = false, fit = true} = {}) {
   const moved = at !== state.at;
   state.at = at;
-  if (moved) { state.page = 0; state.picked = null; state.pickedId = null; state.pressed = ''; state.scene = null; if (mobilePortrait() && !fromHistory) state.tray = false; }
+  if (moved) { state.page = 0; state.picked = null; state.pickedId = null; state.building = null; state.pressed = ''; state.scene = null; if (mobilePortrait() && !fromHistory) state.tray = false; }
   update({fit, fromHistory, top: true});
   if (moved && at !== 'TH' && !state.tray && !state.picking) openMobilePanel();
   if (moved && !fromHistory) keepFocus();
@@ -163,7 +163,7 @@ async function countCircle() {
   renderPanelOnly();
 }
 function setPin(point) {
-  state.pin = point; state.picking = false; state.circle = null; state.picked = null; setPicked(null);
+  state.pin = point; state.picking = false; state.circle = null; state.picked = null; state.building = null; setPicked(null);
   update({});
   countCircle();
   openMobilePanel();
@@ -360,7 +360,7 @@ function installScene(map) {
     beforeId: MASSING_BEFORE, colors: {quiet: palette.massingQuiet, focus: cssVar('--data-no-data', '#D5DAD6'), ground: palette.ground, venue: cssVar('--map-active-layer') || undefined},
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''), cmTileUrl, cmAttribution: CM_ATTRIBUTION,
     budget: state.budget.level === 'full' ? null : state.budget, people,
-    onResult: r => { state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); outlineGroup(); renderLegend(ctx()); },
+    onResult: r => { state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); openAddressed(); outlineGroup(); renderLegend(ctx()); },
   });
   state.massing.setShown(state.how === 'area' ? 'cb' : 'ca');
   // The outlines lie on the ground: under the buildings, never drawn across them.
@@ -408,16 +408,23 @@ function repick() {
   const ids = state.pickedId.filter(id => state.scene?.group.has(id));
   if (ids.length) setPicked(ids);
 }
-function pickBuilding(piece) {
+function pickBuilding(piece, {addressed = false} = {}) {
   if (!state.scene || !piece) return false;
   const g = state.scene.group.get(piece.id), ids = [...state.scene.group].filter(([, v]) => v === g).map(([id]) => id);
   state.picked = state.scene.of.get(piece.id) ?? {people: 0, byArea: 0, buildings: []};
   setPicked(ids);
+  if (!addressed) { state.building = mainPart(state.picked.buildings)?.at ?? null; save(); }
   renderPanelOnly({top: true});
   openMobilePanel();
   return true;
 }
-function unpick() { state.picked = null; setPicked(null); renderPanelOnly(); }
+/** The building an address names (e=building:lat,lon) opens once the buildings round it are drawn; the address stays as it came. */
+function openAddressed() {
+  if (!state.building || state.pickedId || !state.scene) return;
+  const id = pieceAt(state.scene.of, state.building);
+  if (id !== null) pickBuilding({id}, {addressed: true});
+}
+function unpick() { state.picked = null; state.building = null; setPicked(null); save(); renderPanelOnly(); }
 
 /* ---------- the camera ---------- */
 /** An open subdistrict is read like the other area pages of the family: their architectural-model camera; everything else from above. */
@@ -427,10 +434,10 @@ function fitView({whole = false} = {}) {
   if (!state.map) return;
   const {map, at} = state, kind = kindOf(at), box = boxOf(at) ?? boxOf(provinceOf(at)) ?? boxOf('TH'), duration = reduced() ? 0 : 800;
   state.fitted = viewKey();
-  const spot = kind === 'subdistrict' && !whole && !isGap() ? spotOf(codeOf(at)) : null;
+  const named = kind === 'subdistrict' ? state.building : null, spot = kind === 'subdistrict' && !whole && !isGap() ? named ?? spotOf(codeOf(at)) : null;
   if (spot) {
     const frame = $('map').getBoundingClientRect(), p = cameraPadding([[box[0], box[1]], [box[2], box[3]]]);
-    applyPreset(map, preset(), {center: spot, zoom: OPEN_ZOOM, padding: {top: Math.min(p.top, frame.height * 0.2), left: Math.min(p.left, frame.width * 0.35), right: 0, bottom: Math.min(p.bottom, frame.height * 0.45)}, animate: !reduced(), duration});
+    applyPreset(map, preset(), {center: spot, zoom: named ? BUILDING_ZOOM : OPEN_ZOOM, padding: {top: Math.min(p.top, frame.height * 0.2), left: Math.min(p.left, frame.width * 0.35), right: 0, bottom: Math.min(p.bottom, frame.height * 0.45)}, animate: !reduced(), duration});
     return;
   }
   const grow = kind === 'subdistrict' ? 0.12 : 0.04, dx = (box[2] - box[0]) * grow, dy = (box[3] - box[1]) * grow, target = at === 'TH' ? THAILAND : [[box[0] - dx, box[1] - dy], [box[2] + dx, box[3] + dy]], padding = cameraPadding(target);
@@ -583,7 +590,7 @@ function squareAt(lngLat) {
 function buildingTip(piece) {
   const t = state.scene?.of.get(piece.id);
   if (!t) return L('ไม่มีใน Building V4', 'not in Building V4');
-  const main = [...t.buildings].sort((a, b) => b.gfa - a.gfa)[0], v = state.how === 'area' ? t.byArea : t.people;
+  const main = mainPart(t.buildings), v = state.how === 'area' ? t.byArea : t.people;
   return v > 0 ? `${v < 0.95 ? L('ไม่ถึง 1 คน', 'fewer than 1 person') : L(`ราว ${num(about(v))} คน`, `about ${num(about(v))} people`)} · ${word(USE_WORDS[useOf(main)])}` : `${L('ไม่นับเป็นบ้าน', 'not a home')} · ${word(USE_WORDS[useOf(main)])}`;
 }
 let moving = 0;

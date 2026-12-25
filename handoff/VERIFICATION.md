@@ -13,6 +13,13 @@ What was checked, with what, and what was not.
 - **Scene family** (area; reference page Commercial District): pitch 60, bearing 28, field of view 14; buildings in the frame solid, outside 0.22, corners, lift and fade equal to the reference.
 - **Not tested.** Any single building against a true count of its people (none exists), screen readers, real phones, Safari and Firefox.
 
+## 0.1.4 · cache tag 20261225-r5 · 2026-12-25
+
+- The data is under the ODbL 1.0 (`data/LICENSE.md`). The help says how the page counts in three short lines, the credit among them; the rest is in the method tab and `DATA_METHOD.md`. The page and `llms.txt` offer no file to download. No data file or shared file changes, and the point pack keeps its bytes.
+- Every building has a link: in Chromium on a local copy the link opens the building, clearing it and going back work, and a link to a spot without a building opens the subdistrict only. In ตำบลศิลา (17,900 homes) seven of seven known buildings 2.2 to 5.3 km from where the page opens came up by their link; an eighth record, whose building is not in the map tiles, opened the subdistrict only.
+- The rule of the area family for coloured buildings is recorded as approved.
+- `npm test` 128 passed. The hub's new-demo checker: all eleven checks, 249 of 250 files.
+
 ## 0.1.3 · cache tag 20261225-r4 · 2026-12-25
 
 - citymeter-shell 0.8.2: the dataset picker of every demo lists Road Accessibility, in Living. Nothing else changes.

@@ -79,6 +79,15 @@ export function readUnits(entries, subs) {
   return {list, byKey, holds: key => (byKey.get(key)?.people ?? 0) > 0, missed, records};
 }
 
+/** The drawn piece of the building an address names: the one whose inside point is nearest (3 m at most), else the one that holds the point. */
+export function pieceAt(of, [lon, lat]) {
+  const ky = 110574, kx = 111320 * Math.cos((lat * Math.PI) / 180);
+  let best = null, d = 3;
+  for (const [id, t] of of) for (const b of t.buildings) { const q = Math.hypot((b.at[0] - lon) * kx, (b.at[1] - lat) * ky); if (q < d) { d = q; best = id; } }
+  if (best === null) for (const [id, t] of of) if (t.buildings.some(b => holds(b, [lon, lat]))) return id;
+  return best;
+}
+
 /**
  * Give the drawn pieces their people. features and footprints are the focus tier's; colours: {people(n), byArea(n)} → HEX.
  * → {of: Map(piece id → {people, byArea, buildings}), placed, lost, people, homes}: `lost` is what no drawn piece stands for.

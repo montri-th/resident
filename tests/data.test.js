@@ -12,7 +12,7 @@ const cells = new Map(provinces.map(p => [p, readCells(bytes(`data/cells/${p}.bi
 
 test('every data file is in the record with its size and SHA-256, and nothing else is', () => {
   const found = [];
-  for (const d of ['', 'cells/', 'homes/']) for (const f of readdirSync(new URL(`data/${d}`, root))) if (statSync(new URL(`data/${d}${f}`, root)).isFile() && f !== 'method.json') found.push(`${d}${f}`);
+  for (const d of ['', 'cells/', 'homes/']) for (const f of readdirSync(new URL(`data/${d}`, root))) if (statSync(new URL(`data/${d}${f}`, root)).isFile() && !['method.json', 'LICENSE.md'].includes(f)) found.push(`${d}${f}`);
   assert.deepEqual(Object.keys(method.files).sort(), found.sort());
   for (const [name, r] of Object.entries(method.files)) {
     const b = Buffer.from(bytes(`data/${name}`));

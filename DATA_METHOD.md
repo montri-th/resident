@@ -1,6 +1,6 @@
 # CityMETER · Resident — data method
 
-Release 0.1.3 · 25 December 2026 · rule set `resident-rules/1`
+Release 0.1.4 · 25 December 2026 · rule set `resident-rules/1`
 
 The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
 
@@ -81,10 +81,13 @@ In 24 subdistricts (170,769 people) Building V4 has no buildings or almost none;
 | `data/cells/TH.bin` (`RSN1`) | the country in squares of 60 arc-seconds (about 1.8 km) |
 | `data/homes/<PROVINCE>.bin` (`RSH1`) | for every subdistrict its people, sum of weights, floor area and tile id, and the buildings whose use is known |
 | `data/method.json` | parameters, test, gaps, pinned sources, and the size and SHA-256 of every file |
+| `data/LICENSE.md` | the licence |
+
+The address `e=building:<latitude>,<longitude>` opens one building of a subdistrict.
 
 A square without people has no record: it is not a zero. The page reads the buildings of an open subdistrict from production tiles, judges each with the same rules (`js/model.js`) and the records of `data/homes`, and shares the people with the published sum of weights. In แขวงสีลม 96 % of the buildings come out within 20 % of the national run and the total within 3 %.
 
-A circle counts each square by quarters: a quarter is in when its centre is. Against buildings added one by one round 496 retail places, half of the 1 km circles are within 0.4 % and nine in ten within 1.2 %; at 3 km 0.1 % and 0.3 %; at 400 m 1.5 % and 3.6 %. Ages in a circle follow the mix of each subdistrict it touches.
+A circle counts each square by quarters: a quarter is in when its centre is. Against buildings added one by one round 496 retail places, half of the 1 km circles are within 0.4 % and nine in ten within 1.2 %; at 3 km 0.1 % and 0.3 %; at 400 m 1.5 % and 3.6 %. Ages in a circle follow the mix of each subdistrict it touches, so they cannot say which home has children or older people. A circle across the border counts the Thai side only.
 
 ## Limits
 
@@ -106,4 +109,6 @@ The scripts are in `scripts/model`, numbered in order. They need the production 
 
 ## Terms of the data in this repository
 
-`data/homes` and `data/cells` use OpenStreetMap as evidence of what buildings are for. © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Whoever reuses these files outside this demo should have the terms checked first; this note is not legal advice.
+The data is under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because evidence from OpenStreetMap decides which buildings count as homes. © OpenStreetMap contributors. The notice is [data/LICENSE.md](data/LICENSE.md).
+
+Only data that may be published under the ODbL goes into `data/`.
