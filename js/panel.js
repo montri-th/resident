@@ -40,7 +40,7 @@ function findingCard(c) {
     L('กดอาคารบนแผนที่เพื่อดูจำนวนคนและเหตุผลที่นับหรือไม่นับ', 'Press a building on the map to see its people, and why it counts or not')]});
   return card({eyebrow, number: percent(share(c)), headline: L(`${whole(c)} มีคนอยู่ถึงครึ่งหนึ่งของทั้งหมด`, `${whole(c)} holds half of its people`), copy: [
     L(`คนในทะเบียน ${bigPeople(f.people)} ครึ่งหนึ่งอยู่บนพื้นที่เพียง ${km2(f.halfKm2)} จาก ${num(f.landKm2)} ตร.กม.`, `Of ${bigPeople(f.people)}, half live on ${km2(f.halfKm2)} of ${num(f.landKm2)} km²`),
-    f.gap ? L(`รวม ${num(f.gap)} คนใน${c.kind === 'district' ? '' : 'บาง'}ตำบลที่ยังไม่มีข้อมูลอาคารพอ`, `Includes ${num(f.gap)} people in subdistricts with too few buildings in the data`) : '']});
+    f.gap >= f.people * 0.05 ? L(`รวม ${num(f.gap)} คนใน${c.kind === 'district' ? '' : 'บาง'}ตำบลที่ยังไม่มีข้อมูลอาคารพอ`, `Includes ${num(f.gap)} people in subdistricts with too few buildings in the data`) : '']});
 }
 function figures(c) {
   const f = c.figure, tile = (name, value, note) => `<div class="stat"><span class="stat-name">${esc(name)}</span><span class="stat-value data-number">${esc(value)}</span><span class="stat-note">${esc(note)}</span></div>`;

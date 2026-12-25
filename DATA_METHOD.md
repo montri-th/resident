@@ -1,6 +1,6 @@
 # CityMETER · Resident — data method
 
-Release 0.1.0 · 25 December 2026 · rule set `resident-rules/1`
+Release 0.1.1 · 25 December 2026 · rule set `resident-rules/1`
 
 The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
 

@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Resident — a map of where registered people live, from the country down to each 3D building of a subdistrict, with the reason for every building, a test of the method on the register itself, and people counted by age round any point",
-  "productVersion": "0.1.0",
+  "productVersion": "0.1.1",
   "group": "Living",
   "updatedOn": "2026-12-25",
   "ldsVersion": "0.9.7",

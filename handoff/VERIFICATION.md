@@ -13,6 +13,11 @@ What was checked, with what, and what was not.
 - **Scene family** (area; reference page Commercial District): pitch 60, bearing 28, field of view 14; buildings in the frame solid, outside 0.22, corners, lift and fade equal to the reference.
 - **Not tested.** Any single building against a true count of its people (none exists), screen readers, real phones, Safari and Firefox.
 
+## 0.1.1 · cache tag 20261225-r2 · 2026-12-25
+
+- The family's shell 0.8.0, byte for byte; nothing of it that is new is used on this page yet. The note about subdistricts without enough buildings shows only where they hold 5 % of an area's people or more. Help says that a circle across the border counts the Thai side only.
+- `npm test` 126 passed. The hub's new-demo checker: all eleven checks, 248 of 250 files.
+
 ## On the public address · 2026-12-25
 
 - **Bytes.** `node scripts/verify-live.mjs` after the first publication (14:37, commit `6bd9249`): every published file equal to the commit, 244 of 244.
