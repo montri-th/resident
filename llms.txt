@@ -1,6 +1,6 @@
 # CityMETER · Resident
 
-> Where registered people live in Thailand, down to each building: the civil register of November 2026 (65,627,487 people, 7,436 subdistricts) shared over the buildings that should be homes. A Landometer CityMETER research demo, release 0.1.3 (2026-12-25).
+> Where registered people live in Thailand, down to each building: the civil register of November 2026 (65,627,487 people, 7,436 subdistricts) shared over the buildings that should be homes. A Landometer CityMETER research demo, release 0.1.4 (2026-12-25).
 
 Languages: Thai (source) and English (?lang=en). Every figure is the same in both.
 
@@ -12,8 +12,10 @@ What one figure means:
 - 24 subdistricts (170,769 people) have no buildings or almost none in the data: their homes read “–”, never 0, and their people are spread evenly.
 - a circle is a straight-line radius (500 m, 1, 3, 5 km), not walking distance or a catchment; ages follow each subdistrict's own mix.
 
-Addresses: ?at=TH · ?at=KKN · ?at=KKN/D/4001 · ?at=KKN/S/400114 (province codes and register codes) · &show=perhome · &how=area · &open=uses|method · &pin=lat,lon&r=1000 · &view=table · &lang=en
+Addresses: ?at=TH · ?at=KKN · ?at=KKN/D/4001 · ?at=KKN/S/400114 (province codes and register codes) · &show=perhome · &how=area · &open=uses|method · &e=building:13.72350,100.52824 (one building of a subdistrict, by a point inside it) · &pin=lat,lon&r=1000 · &view=table · &lang=en
 
-Files: data/areas.json, data/subdistricts.json, data/method.json (rules, test, gaps, SHA-256 of every file), data/cells, data/homes. Method: DATA_METHOD.md.
+Method: DATA_METHOD.md.
 
-Credit: Department of Provincial Administration via CityMETER; CityMETER Building V4; © OpenStreetMap contributors (ODbL 1.0).
+Licence of the data: ODbL 1.0 (data/LICENSE.md), © OpenStreetMap contributors, https://www.openstreetmap.org/copyright.
+
+Made from: civil registration, Department of Provincial Administration, via CityMETER; CityMETER Building V4; OpenStreetMap.

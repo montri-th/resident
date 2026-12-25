@@ -2,13 +2,13 @@
   "schemaVersion": "1.0.0",
   "documentType": "product-brief",
   "productId": "citymeter-resident",
-  "productVersion": "0.1.3",
-  "releaseTag": "20261225-r4",
+  "productVersion": "0.1.4",
+  "releaseTag": "20261225-r5",
   "updatedOn": "2026-12-25",
   "repository": "https://github.com/montri-th/resident",
   "liveUrl": "https://montri-th.github.io/resident/",
   "group": {"value": "Living"},
-  "delivery": {"cacheTag": "?v=20261225-r4", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
+  "delivery": {"cacheTag": "?v=20261225-r5", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
   "question": {
     "th": "คนในทะเบียนบ้านอยู่ตรงไหนของพื้นที่ และรอบจุดนี้มีกี่คน",
     "en": "Where in an area do its registered people live, and how many are round a point?"
@@ -33,6 +33,8 @@
     "notCounted": "a building with evidence of another use, too wide or too small for a home",
     "missing": "“–” with the reason, never 0"
   },
+  "oneBuilding": {"address": "?at=BKK/S/100402&e=building:13.72350,100.52824"},
+  "dataLicence": {"id": "ODbL-1.0", "url": "https://opendatacommons.org/licenses/odbl/1-0/", "notice": "data/LICENSE.md", "credit": "© OpenStreetMap contributors", "download": "none offered; the page explains the method instead"},
   "nonMapReading": "the table and the comparison list under the map: the same areas, order and figures",
   "languages": ["th", "en"],
   "discovery": {"robots": "noindex, nofollow"}

@@ -53,4 +53,6 @@ export const WHY_WORDS = Object.freeze({
 /** The use of a judged building in words: a home of five floors or more is a residential building. */
 export const useOf = b => (b.use === 'home' && b.floors >= 5 ? 'block' : b.use);
 export const word = pair => (pair ? L(pair[0], pair[1]) : '');
+/** The part of a building that speaks for it: its largest by floor area. */
+export const mainPart = buildings => [...buildings].sort((a, b) => b.gfa - a.gfa)[0];
 export const MONTH = L('พ.ย. 2569', 'Nov 2026');

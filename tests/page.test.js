@@ -84,8 +84,20 @@ test('the documents quote the figures of this release', () => {
   for (const v of [n(f.homes), n(f.buildings), n(f.out.reduce((x, y) => x + y, 0)), n(f.gap), n(t.all.homes.n)]) assert.ok(method.includes(v), v);
   for (const k of ['land', 'area', 'homesArea', 'root', 'homes']) assert.ok(method.includes(`| ${['all', 'tuned', 'untouched'].map(s => `${t[s][k].misplaced.toFixed(2)} %`).join(' | ')} |`), k);
   for (const v of [n(byArea), n(f.halfKm2), `${(byArea / f.people * 100).toFixed(1)}%`, `${gaps} ตำบล (${n(f.gap)} คน)`]) assert.ok(statement.includes(v), v);
-  assert.ok(text('index.html').includes(`${gaps} ตำบลไม่มีหรือแทบไม่มีอาคาร`));
+  assert.ok(method.includes(`In ${gaps} subdistricts`));
   assert.ok(text('llms.txt').includes(`${t.all.homes.misplaced} %`) && text('llms.txt').includes(`${t.all.area.misplaced} %`));
+});
+
+test('the data is under the ODbL, the page says how it is made in one line, and offers no file to download', () => {
+  const url = 'https://opendatacommons.org/licenses/odbl/1-0/', credit = '© OpenStreetMap contributors', html = text('index.html');
+  for (const v of [url, credit, 'https://www.openstreetmap.org/copyright', 'CC BY 4.0', 'DATA_METHOD.md']) assert.ok(text('data/LICENSE.md').includes(v), v);
+  for (const doc of ['README.md', 'DATA_METHOD.md', 'llms.txt', 'AGENTS.md']) assert.ok(text(doc).includes('data/LICENSE.md'), doc);
+  const help = html.match(/<section id="help-method"[\s\S]*?<\/section>/)[0].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.match(help, /^วิธีนับ แบ่งยอดทะเบียนบ้านของแต่ละตำบลลงอาคารที่น่าจะเป็นบ้าน .*© OpenStreetMap contributors \(ODbL 1\.0\)$/);
+  assert.ok(help.length < 300, `the shortest explanation, ${help.length} characters`);
+  const b = {...judge({areaM2: 200, widthM: 10, floors: 2}, -1), at: [100.5293, 13.7252]}, page = html + ['TH', 'KKN', 'BKK/S/100402'].map(p => renderPanel(at(p, {picked: {people: 3.2, byArea: 2, buildings: [b]}}))).join('') + text('js/app.js');
+  assert.ok(!/download|ดาวน์โหลด|\.csv/i.test(page), page.match(/.{0,60}(download|ดาวน์โหลด|\.csv).{0,40}/i)?.[0]);
+  assert.deepEqual([read('handoff/product-brief.json').dataLicence.id, read('handoff/product-brief.json').dataLicence.url], ['ODbL-1.0', url]);
 });
 
 test('one version, one cache tag, every module in the map, the family rules of a demo page', () => {
