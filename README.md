@@ -1,4 +1,4 @@
-# CityMETER Resident · 0.1.5
+# CityMETER Resident · 0.1.6
 
 Where registered people live, down to each building of Thailand: 65,627,487 people of 7,436 subdistricts (November 2026) shared over the buildings that should be homes, with the reason for every building, a test on the register itself, and people counted round any point. One page in Thai; `?lang=en` reads it in English.
 
@@ -38,4 +38,4 @@ node /path/to/CityMETER/scripts/check-new-demo.mjs . --family /path/to/administr
 
 The data is under the [ODbL 1.0](data/LICENSE.md).
 
-Civil registration, Department of Provincial Administration, via CityMETER · CityMETER Building V4 (3D-GloBFP, CC BY 4.0; Open Buildings v3) · © OpenStreetMap contributors (ODbL 1.0) · base map OpenFreeMap © OpenMapTiles.
+Civil registration, Department of Provincial Administration, via CityMETER · CityMETER Building V4 (3D-GloBFP, CC BY 4.0; Open Buildings v3; OpenStreetMap, ODbL 1.0) · © OpenStreetMap contributors (ODbL 1.0) · base map OpenFreeMap © OpenMapTiles.
