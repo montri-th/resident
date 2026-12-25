@@ -11,6 +11,7 @@
  * surface with a dashed line. Fills sit above the ground and under the basemap's water lines, roads and labels.
  */
 import {DATA_FILL_BEFORE} from './shell/map-style.js';
+import {LOOK} from './look.js';
 
 /** Two levels above the map's deepest zoom: MapLibre 5.6.2 stops drawing when a tilted map overscales GeoJSON tiles far past their own. */
 export const GEOJSON_MAXZOOM = 24;
@@ -52,7 +53,7 @@ export function installLayers(map, {provinces, frame = null}) {
   }
   for (const key of KEYS) {
     map.addLayer({id: layer(key, '3d'), type: 'fill-extrusion', source: SOURCES[key], layout: {visibility: 'none'},
-      paint: {'fill-extrusion-color': fill, 'fill-extrusion-height': ['coalesce', ['feature-state', 'h'], 0], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true}});
+      paint: {'fill-extrusion-color': fill, 'fill-extrusion-height': ['coalesce', ['feature-state', 'h'], 0], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': LOOK.place.opacity, 'fill-extrusion-vertical-gradient': true}});
   }
   const lines = {units: width(0.3, 0.6, 1.2), districts: width(0.4, 1.2, 2), provinces: width(on('open', 1.6, 0.5), on('open', 2.6, 1.1), on('open', 3.4, 1.6))};
   for (const key of ['units', 'districts', 'provinces']) {
