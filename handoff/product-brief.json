@@ -2,13 +2,13 @@
   "schemaVersion": "1.0.0",
   "documentType": "product-brief",
   "productId": "citymeter-resident",
-  "productVersion": "0.1.7",
-  "releaseTag": "20261225-r8",
-  "updatedOn": "2026-12-25",
+  "productVersion": "0.1.8",
+  "releaseTag": "20261226-r1",
+  "updatedOn": "2026-12-26",
   "repository": "https://github.com/montri-th/resident",
   "liveUrl": "https://montri-th.github.io/resident/",
   "group": {"value": "Living"},
-  "delivery": {"cacheTag": "?v=20261225-r8", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
+  "delivery": {"cacheTag": "?v=20261226-r1", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
   "question": {
     "th": "คนในทะเบียนบ้านอยู่ตรงไหนของพื้นที่ และรอบจุดนี้มีกี่คน",
     "en": "Where in an area do its registered people live, and how many are round a point?"
