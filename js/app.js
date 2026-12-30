@@ -16,7 +16,7 @@ import {createAreas, districtOf, EN, esc, insideWord, kindOf, L, levelWord, pare
 import {countryCells, frameOf, provinceCells, provinceHomes, provinceOutlines, startData, subdistrictData, trendPack} from './data.js';
 import {codecOptions, readAddress, writeAddress} from './address.js';
 import {agesOf, contextOf, createFigures, mapLevelOf} from './context.js';
-import {CELLS, COUNTRY_CELLS, peopleWithin} from './model.js';
+import {CELLS, COUNTRY_CELLS, labelOf, peopleWithin} from './model.js';
 import {cellKm2, circleRing, factorAt, picture, scaleOf, squares} from './grid.js';
 import {PEOPLE, PER_HOME, rampLegendHTML} from './scales.js';
 import {paintPeople, pieceAt, readUnits} from './buildings.js';
@@ -401,7 +401,7 @@ function setPicked(id) {
 /** In a subdistrict, the buildings of the bar pressed in the panel are outlined on the ground. */
 function outlineGroup() {
   if (!state.loaded) return;
-  const ids = subOpen() && state.pressed && state.scene ? [...state.scene.of].filter(([, t]) => t.buildings.some(b => GROUP_OF[b.use] === state.pressed)).map(([id]) => id) : [];
+  const ids = subOpen() && state.pressed && state.scene ? [...state.scene.of].filter(([, t]) => t.buildings.some(b => GROUP_OF[b.use] === state.pressed || `u-${labelOf(b)}` === state.pressed)).map(([id]) => id) : [];
   const pieces = ids.length ? state.massing.featuresOf(ids) : [];
   state.map.getSource('rs-group')?.setData({type: 'FeatureCollection', features: pieces.map(f => ({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: f.geometry.coordinates[0]}}))});
 }

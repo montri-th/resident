@@ -11,6 +11,9 @@
 .miss-bars .bar-fill { background: var(--border-emphasis); }
 .miss-bars .is-own .bar-name, .miss-bars .is-own .bar-value { font-weight: 600; }
 .miss-bars .is-own .bar-fill { background: var(--text-primary); }
+.uses-list .bar-fill { background: var(--border-emphasis); }
+.uses-list .is-own .bar-name { font-weight: 600; }
+.uses-list .is-own .bar-fill { background: var(--text-primary); }
 .circle-card, .building-card { border-color: var(--map-selected-stroke); }
 .radius-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .radius-switch button { min-height: 40px; padding: 4px 6px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--surface-card); color: inherit; font: inherit; font-size: .8125rem; cursor: pointer; }

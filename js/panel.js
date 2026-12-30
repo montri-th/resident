@@ -6,7 +6,7 @@
  * carry on in Google → one source line. The register's own totals are plain numbers; what the model says reads «ราว».
  */
 import {EN, esc, insideWord, kindOf, L, levelWord, parentOf} from './areas.js';
-import {about, bigBuildings, bigPeople, dec, km2, mainPart, MONTH, num, OUT_GROUPS, percent, USE_WORDS, useOf, WHY_WORDS, word} from './words.js';
+import {about, bigBuildings, bigPeople, dec, km2, LABEL_WORDS, mainPart, MONTH, num, OUT_GROUPS, percent, USE_WORDS, useOf, WHY_WORDS, word} from './words.js';
 import {actionBar} from './ask.js';
 import {RADII} from './address.js';
 import {trendFold} from './trend-view.js';
@@ -50,6 +50,22 @@ function figures(c) {
 /** The areas a pressed bar stands for, most first: each opens. rows: [[id, words]]. */
 const behind = (c, title, rows) => `<div class="behind"><p class="hint">${esc(title)}</p><ol>${rows.map(([id, words]) => `<li><button type="button" class="behind-row" data-action="open" data-id="${esc(id)}"><span>${c.areas.html(id)}</span><span class="data-number">${esc(words)}</span></button></li>`).join('')}</ol></div>`;
 const bar = ({id, name, value, width, own = false, open, more}) => `<li class="bar-item${own ? ' is-own' : ''}"><button type="button" class="bar-row" data-action="behind" data-id="${id}" aria-expanded="${open}"><span class="bar-name">${esc(name)}</span><span class="bar-value data-number">${esc(value)}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${width.toFixed(1)}%"></span></span></button>${open ? more() : ''}</li>`;
+/** What the buildings here are, in four labels: homes and nothing else, homes over a shop, other uses, not known. People live in the first two only. */
+function usesBlock(c) {
+  const f = c.figure;
+  if (!f.labels || c.gap) return '';
+  const all = f.labels.reduce((a, b) => a + b, 0), top = Math.max(1, ...f.labels), inside = c.kind === 'subdistrict' ? [] : c.kind === 'province' ? c.areas.districtsOf(c.at) : c.inside;
+  const more = i => () => {
+    if (c.kind === 'subdistrict') return `<p class="behind hint">${c.view3d === false && !c.scene ? '' : L(`ตีเส้นรอบอาคาร ${num(f.labels[i])} หลังนี้บนแผนที่แล้ว`, `These ${num(f.labels[i])} buildings are outlined on the map`)}</p>`;
+    const part = inside.map(id => [id, c.figures(id)]).filter(([, g]) => g?.labels && g.buildings >= 200).map(([id, g]) => [id, g.labels[i] / g.buildings]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return behind(c, L('สัดส่วนสูงที่สุดอยู่ที่นี่', 'The highest shares are here'), part.map(([id, v]) => [id, percent(v * 100)]));
+  };
+  const trade = f.overShops > 0 ? L(`คนราว ${num(about(f.overShops))} คนอยู่ในบ้านที่มีร้านชั้นล่าง`, `About ${num(about(f.overShops))} people live over a shop`) : '';
+  return `<section class="section"><div class="section-heading"><h3>${L('อาคารที่นี่ใช้ทำอะไร', 'What the buildings here are')}</h3></div>
+<p class="section-lead">${L(`คนถูกวางเฉพาะในสองกลุ่มแรก${trade ? ` ${trade}` : ''}`, `People are placed in the first two only.${trade ? ` ${trade}` : ''}`)}</p>
+<ul class="bar-list out-list uses-list">${LABEL_WORDS.map((g, i) => bar({id: g.id, name: L(g.th, g.en), value: `${num(f.labels[i])} · ${percent(f.labels[i] / all * 100)}`, width: f.labels[i] / top * 100, own: i < 2, open: c.pressed === g.id, more: more(i)})).join('')}</ul>
+<p class="hint">${L('ป้ายมาจากสถานที่ในเดโม CityMETER แผนที่ OpenStreetMap และขนาดอาคาร ไม่ใช่การสำรวจรายหลัง', 'The labels come from the places of CityMETER demos, OpenStreetMap and the size of a building; nobody has walked them')}</p></section>`;
+}
 /** Bars of the buildings that are not homes: how many people plain floor area would put in them. */
 export function outRows(f) {
   const top = Math.max(1, ...f.outByArea);
@@ -118,15 +134,15 @@ export function buildingCard(c) {
 
 export function sourceLine(c) {
   const area = c.kind === 'country' ? L('ประเทศไทย', 'Thailand') : place(c);
-  return `<p class="provenance">${L(`ที่มา Resident · ทะเบียนราษฎร กรมการปกครอง ผ่าน CityMETER ณ ${MONTH} · อาคาร Building V4 อ่าน 25 ธ.ค. 2569 · การใช้อาคารจาก OpenStreetMap ถึง 24 ธ.ค. 2569 และเดโม CityMETER 41 ชุด · ขอบเขต ${esc(area)} (CityMETER) · รายอาคารและรายรัศมีเป็นแบบจำลอง`,
-    `Source: Resident · civil registration (Department of Provincial Administration) via CityMETER, ${MONTH} · Building V4 read 25 Dec 2026 · building use from OpenStreetMap to 24 Dec 2026 and 41 CityMETER demo datasets · boundary: ${esc(area)} (CityMETER) · figures by building and by circle are modelled`)} · <button type="button" class="link-button" data-action="help" data-id="method">${L('วิธีนับ', 'How it counts')}</button></p>`;
+  return `<p class="provenance">${L(`ที่มา Resident · ทะเบียนราษฎร กรมการปกครอง ผ่าน CityMETER ณ ${MONTH} · อาคาร Building V4 อ่าน 25 ธ.ค. 2569 · การใช้อาคารจาก OpenStreetMap ถึง 24 ธ.ค. 2569 และเดโม CityMETER 42 ชุด เพิ่มสถานที่ใหม่ถึง 31 ธ.ค. 2569 · ขอบเขต ${esc(area)} (CityMETER) · รายอาคารและรายรัศมีเป็นแบบจำลอง`,
+    `Source: Resident · civil registration (Department of Provincial Administration) via CityMETER, ${MONTH} · Building V4 read 25 Dec 2026 · building use from OpenStreetMap to 24 Dec 2026 and 42 CityMETER demo datasets, with new places to 31 Dec 2026 · boundary: ${esc(area)} (CityMETER) · figures by building and by circle are modelled`)} · <button type="button" class="link-button" data-action="help" data-id="method">${L('วิธีนับ', 'How it counts')}</button></p>`;
 }
 
 export function renderPanel(c) {
   const head = c.kind === 'country' ? '' : `<header class="li-head place-head"><p class="eyebrow">${esc(levelWord(c.at))}${c.kind === 'province' ? '' : ` · ${c.areas.html(parentOf(c.at), {word: true})}`}</p><h2>${c.areas.html(c.at, {word: true})}</h2></header>`;
   if (!c.figure) return `${head}${circleCard(c)}<p class="hint">${L('กำลังโหลดข้อมูลพื้นที่…', 'Loading the area…')}</p>`;
   const level = kindOf(c.at) === 'country' ? L('จังหวัด', 'province') : insideWord(c.code, c.level);
-  return `${head}${circleCard(c)}${buildingCard(c)}${findingCard(c)}${figures(c)}${c.kind === 'subdistrict' ? '' : `<p class="tiles-note">${L(`กด${esc(level)}บนแผนที่เพื่อเจาะลง ถึงระดับตำบลจะเห็นอาคารทีละหลัง`, `Press an area on the map to go in; at a subdistrict you see every building`)}</p>`}${outBlock(c)}${testBlock(c)}${trendFold(c)}`
+  return `${head}${circleCard(c)}${buildingCard(c)}${findingCard(c)}${figures(c)}${c.kind === 'subdistrict' ? '' : `<p class="tiles-note">${L(`กด${esc(level)}บนแผนที่เพื่อเจาะลง ถึงระดับตำบลจะเห็นอาคารทีละหลัง`, `Press an area on the map to go in; at a subdistrict you see every building`)}</p>`}${usesBlock(c)}${outBlock(c)}${testBlock(c)}${trendFold(c)}`
     + `${actionBar({kind: c.kind, place: c.areas.name(c.at, {word: true}), province: c.areas.name(c.code)})}${sourceLine(c)}`;
 }
 export {EN};

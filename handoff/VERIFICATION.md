@@ -2,6 +2,14 @@
 
 What was checked, with what, and what was not.
 
+## 0.2.0 · cache tag 20261231-r1 · 2026-12-31
+
+- **Four labels** for 29,849,694 buildings: 27,160,598 homes with no other use found, 110,962 homes over a shop, 1,059,414 with another use, 1,518,720 not known. They add up in every subdistrict, district and province.
+- **The round.** 10,598 places new to the model, by the matching and the rules of the full computation. 21 buildings became another use, 2,117 homes got a shop below, 435 small shops left the homes. Every subdistrict still adds up to its register.
+- **The round against the published files.** Without a new place all area figures are equal; the files of 72 provinces are equal byte for byte; in 33 subdistricts of five provinces the sum of weights is up to 0.42 % higher (reason in `DATA_METHOD.md`).
+- **The test of the method** gives the same share of people in the wrong subdistrict: 7.39 %.
+- **Not tested.** The label of any single building against a visit. 621 places that left their datasets still mark their buildings until the next full computation.
+
 ## 0.1.0 · cache tag 20261225-r1 · 2026-12-25
 
 - **The register.** 7,436 subdistricts equal the register of November 2026 one by one, in the squares and in the files of the buildings: 65,627,487 people, the total CityMETER · Population shows, at every level.

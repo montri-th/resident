@@ -34,11 +34,18 @@ export const OUT_GROUPS = Object.freeze([
   {id: 'wide', th: 'อาคารกว้างตั้งแต่ 22 ม. ที่ไม่มีหลักฐานว่าเป็นบ้าน', en: 'Buildings 22 m wide or more, nothing says home'},
   {id: 'small', th: 'อาคารเล็กกว่า 20 ตร.ม.', en: 'Buildings under 20 m²'},
 ]);
+/** The four labels of a building (js/model.js LABELS, data/areas.json `labels`, in this order). */
+export const LABEL_WORDS = Object.freeze([
+  {id: 'u-home', label: 'home', th: 'บ้าน ไม่พบการใช้อื่น', en: 'Homes, no other use found'},
+  {id: 'u-homeTrade', label: 'homeTrade', th: 'บ้านที่มีร้านชั้นล่าง', en: 'Homes over a shop'},
+  {id: 'u-other', label: 'other', th: 'ใช้ทำอย่างอื่น', en: 'Other uses'},
+  {id: 'u-unknown', label: 'unknown', th: 'ยังไม่รู้การใช้', en: 'Use not known'},
+]);
 /** The group a use belongs to: js/app.js outlines the buildings of a pressed bar with it. */
 export const GROUP_OF = Object.freeze({shop: 'trade', office: 'trade', stay: 'trade', leisure: 'trade', factory: 'factory', farm: 'factory', government: 'public', health: 'public', school: 'public', transport: 'public', worship: 'worship', wide: 'wide', small: 'small'});
 /** What one building is, in words. */
 export const USE_WORDS = Object.freeze({
-  home: ['บ้าน', 'Home'], block: ['อาคารพักอาศัย', 'Residential building'], condo: ['คอนโดมิเนียม', 'Condominium'], flat: ['อพาร์ตเมนต์หรือหอพัก', 'Apartments or dormitory'], mixed: ['บ้านที่มีร้านค้าชั้นล่าง', 'Home over a shop'],
+  home: ['บ้าน', 'Home'], block: ['อาคารพักอาศัย', 'Residential building'], condo: ['คอนโดมิเนียม', 'Condominium'], flat: ['อพาร์ตเมนต์หรือหอพัก', 'Apartments or dormitory'], mixed: ['บ้านที่มีร้านค้าชั้นล่าง', 'Home over a shop'], over: ['อพาร์ตเมนต์หรือหอพักที่มีร้านชั้นล่าง', 'Flats over shops'],
   shop: ['ร้านค้าหรือศูนย์การค้า', 'Shop or mall'], office: ['สำนักงาน', 'Office'], stay: ['โรงแรมหรือที่พัก', 'Hotel or lodging'], factory: ['โรงงานหรือโกดัง', 'Factory or warehouse'], government: ['สถานที่ราชการ', 'Government'],
   health: ['โรงพยาบาลหรือคลินิก', 'Hospital or clinic'], school: ['สถานศึกษา', 'School or university'], worship: ['ศาสนสถาน', 'Place of worship'], transport: ['สถานีหรืออาคารจอดรถ', 'Station or parking'], leisure: ['สถานที่พักผ่อนหรือกีฬา', 'Leisure or sport'],
   farm: ['อาคารเกษตร', 'Farm building'], wide: ['อาคารใหญ่ที่ไม่มีหลักฐานว่าเป็นบ้าน', 'Large building, nothing says home'], small: ['อาคารเล็กกว่า 20 ตร.ม.', 'Under 20 m²'],

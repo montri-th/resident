@@ -20,7 +20,7 @@
   "provenance": {
     "people": "civil registration (Department of Provincial Administration) via CityMETER production, November 2026, by subdistrict",
     "buildings": "CityMETER Building V4, read 2026-12-25",
-    "use": "OpenStreetMap to 2026-12-24 (ODbL 1.0) and 41 CityMETER demo datasets pinned in data/method.json",
+    "use": "OpenStreetMap to 2026-12-24 (ODbL 1.0) and 42 CityMETER demo datasets pinned in data/method.json, with the places that came since to 2026-12-31",
     "boundary": "CityMETER production base: 77 provinces, 928 districts, 7,436 subdistricts"
   },
   "method": {

@@ -1,7 +1,7 @@
 // One real subdistrict (แขวงสีลม, Building V4 tiles read on 25 Dec 2026): the page gives the buildings the people of the national run.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {judge, readHomes, widthOf} from '../js/model.js';
+import {judge, KINDS, labelOf, readHomes, widthOf} from '../js/model.js';
 import {paintPeople, readUnits} from '../js/buildings.js';
 import {shapeCmTile} from '../js/massing.js';
 import {parseVectorTile} from '../js/shell/mvt.js';
@@ -60,4 +60,14 @@ test('the rules on single buildings', () => {
   assert.deepEqual([judge({areaM2: 100, widthM: 8, floors: 3}, 129).home, judge({areaM2: 100, widthM: 8, floors: 3}, 3).home], [220, 200], 'one shop takes 80 m², a trade ground floor all of it');
   assert.equal(judge({areaM2: 500, widthM: 20, floors: 2}, 5 + 7 * 4).use, 'worship');
   assert.ok(Math.abs(widthOf(200, 60) - 10) < 1e-9, 'a 10 × 20 m rectangle is 10 m wide');
+});
+
+test('what a building is, in four words', () => {
+  const at = kind => KINDS.findIndex(k => k[0] === kind[0] && k[1] === kind[1]), over = at(['over', 'osm']), b = {areaM2: 600, widthM: 18, floors: 8};
+  const label = (building, code) => labelOf(judge(building, code));
+  assert.equal(label({areaM2: 100, widthM: 8, floors: 2}), 'home'); assert.equal(label({areaM2: 100, widthM: 8, floors: 3}, 129), 'homeTrade');
+  assert.equal(label({areaM2: 1200, widthM: 25, floors: 1}), 'unknown'); assert.equal(label({areaM2: 15, widthM: 3, floors: 1}), 'unknown');
+  assert.equal(label({areaM2: 500, widthM: 20, floors: 2}, at([17, 'place'])), 'other'); assert.equal(label({areaM2: 500, widthM: 20, floors: 2}, at([10, 'shop'])), 'other');
+  assert.equal(label(b, over), 'homeTrade'); assert.equal(judge(b, over).home, 600 * 7, 'the ground floor of flats over shops is no home');
+  assert.ok(judge(b, over).weight >= judge(b, at(['ground', 'osm'])).weight, 'and the flats weigh as flats');
 });

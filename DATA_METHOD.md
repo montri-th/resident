@@ -22,7 +22,7 @@ A person here is a name in a house register in November 2026: the register's tot
 | Ages 0–14, 15–59, 60 and over by subdistrict | CityMETER · Population `data/subdistricts` @ `d2dd3a2` | November 2026 | as published there |
 | 29,849,694 building footprints with floors | CityMETER Building V4 (3D-GloBFP, CC BY 4.0; Open Buildings v3; OpenStreetMap, ODbL 1.0; three sources, because none covers everything), production tiles at zoom 12 | read 25 December 2026 | attribution |
 | Building types, land outlines and places | OpenStreetMap, Geofabrik extract `thailand-261224.osm.pbf`, SHA-256 `b35330c2…d580ed` | data to 24 December 2026 21:21 UTC | ODbL 1.0, © OpenStreetMap contributors |
-| Places with a known use | 41 CityMETER demo datasets, pinned by commit in `data/method.json` | commits of 25 December 2026 | as published there |
+| Places with a known use | 42 CityMETER demo datasets, pinned by commit in `data/method.json` | commits of 25 December 2026; the places that came since, to 31 December 2026 | as published there |
 | Outlines on the map | Administrative Area (provinces), Pharmacy frames (districts, subdistricts) | read by relative address | for navigation, not legal boundaries |
 
 The tiles hold 0.05 % fewer buildings than the production table counts. In 21 subdistricts the difference passes 0.5 % (3.6 % at most).
@@ -49,7 +49,20 @@ Which buildings are homes — the first rule that applies decides:
 | 7 | Footprint under 20 m² | not a home |
 | 8 | Shops on the ground floor | 80 m² per shop comes off; a one-floor shop of up to 400 m² leaves altogether |
 
-Of the buildings read, 27,271,049 count as homes and 2,577,680 do not. In the 24 subdistricts below nothing is said about single buildings.
+Of the buildings read, 27,270,596 count as homes and 2,578,134 do not. In the 24 subdistricts below nothing is said about single buildings.
+
+## Four labels
+
+Every building carries one of four labels: `labels` in `data/areas.json` and `data/subdistricts.json`, `labelOf` in `js/model.js`.
+
+| Label | What stands behind it | Buildings |
+| --- | --- | ---: |
+| Home, no other use found | nothing that was read gives it another use, and its size fits a home | 27,160,598 |
+| Home over a shop | a shop, or a ground floor of trade, with homes above or behind it | 110,962 |
+| Other use | OpenStreetMap, a place of a CityMETER dataset or the land it stands on says what it is | 1,059,414 |
+| Not known | 22 m wide or more, or under 20 m², and nothing says what it is | 1,518,720 |
+
+People are placed in the first two only; about 762,200 of them live over a shop. The four add up to the 29,849,694 buildings read. “No other use found” is what the sources leave, not a survey: a shop that nobody mapped still reads as a home.
 
 ## The test
 
@@ -65,8 +78,15 @@ Nobody has a true count of people by house, so the test uses the register one le
 
 - 7,429 subdistricts take part. Five have no building table and two are alone in their district.
 - This release does better than plain floor area in 74 of 77 provinces. It does not in Nakhon Phanom, Narathiwat and Phuket.
-- The square root does most of the work at this level. Leaving out other uses adds little between subdistricts and matters inside them: without it 5,849,003 people would still sit in buildings that are not homes.
+- The square root does most of the work at this level. Leaving out other uses adds little between subdistricts and matters inside them: without it about 5.8 million people would still sit in buildings that are not homes (computation of 25 December 2026).
 - The test reaches subdistricts. It says nothing about a single house.
+
+## A round between two full computations
+
+Release 0.2.0 is a round. `scripts/model/16_round.py` reads the published record of every building back, puts the places that came since on their buildings by the same matching and the same rules, and shares the people of every subdistrict again. 10,598 places were new to the model: 4,685 of Temple, 2,754 of Non-bank, 2,573 of Pharmacy, 363 of Hotel, 149 of Fitness, 38 of Luxury Brands, 33 of Playground, 2 of School and 1 of Hospital. 21 buildings turned out to have another use, 2,117 homes have a shop below, and 435 small shops left the homes. The test above gives the same result as before.
+
+- Its own test: without a new place a round must give the published files. All area figures come out equal, and the files of 72 provinces byte for byte. In 33 subdistricts of Bangkok, Nonthaburi, Chon Buri, Chachoengsao and Phra Nakhon Si Ayutthaya the sum of weights comes out up to 0.42 % higher, because the record of some buildings names their shops where the whole ground floor had been taken.
+- What it cannot do: take back a building whose place left its dataset (621 places), or look again at the land and the outlines of OpenStreetMap. The next full computation does both.
 
 ## Subdistricts without usable buildings
 
@@ -76,7 +96,7 @@ In 24 subdistricts (170,769 people) Building V4 has no buildings or almost none;
 
 | File | Holds |
 | --- | --- |
-| `data/areas.json`, `data/subdistricts.json` | people, homes, buildings, land with a home on it, the least land that holds half of the people, buildings left out by reason, ages and the people without a building, for every area |
+| `data/areas.json`, `data/subdistricts.json` | people, homes, buildings, land with a home on it, the least land that holds half of the people, buildings left out by reason, ages, the people without a building, the four labels and the people of homes over a shop, for every area |
 | `data/cells/<PROVINCE>.bin` (`RSC1`) | people by subdistrict and square of 3 arc-seconds (about 90 m), counted from 97°E 21°N, 10,800 columns; tenths of a person |
 | `data/cells/TH.bin` (`RSN1`) | the country in squares of 60 arc-seconds (about 1.8 km) |
 | `data/homes/<PROVINCE>.bin` (`RSH1`) | for every subdistrict its people, sum of weights, floor area and tile id, and the buildings whose use is known |
@@ -103,7 +123,7 @@ A circle counts each square by quarters: a quarter is in when its centre is. Aga
 
 ## Rebuild
 
-The scripts are in `scripts/model`, numbered in order. They need the production tables and tiles, the OpenStreetMap extract and the pinned datasets in a working folder outside this repository (`RES_WORK`), a clone of Population (`RES_POPULATION`), Python with numpy, scipy, shapely and osmium, and a C compiler for `mvtfast.c`. `tests/data.test.js` checks what they wrote.
+The scripts are in `scripts/model`, numbered in order. They need the production tables and tiles, the OpenStreetMap extract and the pinned datasets in a working folder outside this repository (`RES_WORK`), a clone of Population (`RES_POPULATION`), Python with numpy, scipy, shapely and osmium, and a C compiler for `mvtfast.c`. 16, 17 and 18 make a round from the published files, the tiles and a list of new places. `tests/data.test.js` checks what they wrote.
 
 `node scripts/point-pack/build.mjs --population <clone of Population> --out <folder>` turns the published files into the point pack: the same squares, one file a degree square, with the ages and the five-year change of every subdistrict. Its circles equal the page's; its bytes must equal `scripts/point-pack/SHA256SUMS`.
 
