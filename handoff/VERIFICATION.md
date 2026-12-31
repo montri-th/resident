@@ -1,5 +1,7 @@
 # Resident review
 
+**Release 0.2.0 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. Every building has one of four labels, and the homes, the squares and the figures of every area are built again with the places that came since 25 December. This demo's own tests pass.
+
 What was checked, with what, and what was not.
 
 ## 0.2.0 · cache tag 20261231-r1 · 2026-12-31

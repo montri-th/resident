@@ -37,6 +37,8 @@ import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, w
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
+import {installFinder} from './shell/finder.js';
+import * as FIND from './find.js';
 import {pageFreshness} from './shell/fresh-line.js';
 
 const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
@@ -273,7 +275,7 @@ function renderLegend(c) {
   if (buildingsDrawn()) {
     title = state.how === 'area' ? L('คนในแต่ละอาคาร ถ้าแบ่งตามพื้นที่อาคาร', 'People in each building, by floor area') : L('คนในแต่ละอาคาร (แบบจำลอง)', 'People in each building (modelled)');
     body = rampLegendHTML(PEOPLE, num, L('41 ระดับสีของจำนวนคนในอาคาร ตั้งแต่ 1 คนหรือน้อยกว่า ถึง 100 คนหรือมากกว่า', '41 colours for the people of a building, from 1 or fewer to 100 or more'))
-      + key('legend-quiet', state.how === 'area' ? L('ไม่มีใน Building V4', 'not in Building V4') : L('ไม่นับเป็นบ้าน', 'not counted as a home'));
+      + key('legend-quiet', state.waiting ? L('ยังไม่รู้ บริการอาคารยังไม่ตอบ', 'not known yet: the building service has not answered') : state.how === 'area' ? L('ไม่มีใน Building V4', 'not in Building V4') : L('ไม่นับเป็นบ้าน', 'not counted as a home'));
   } else if (state.show === 'perhome' && c.kind !== 'subdistrict') {
     title = L('คนในทะเบียนต่อบ้านหนึ่งหลัง', 'Registered people per home');
     body = rampLegendHTML(PER_HOME, v => dec(v, v % 1 ? 1 : 0), L('41 ระดับสีของคนต่อบ้านหนึ่งหลัง ตั้งแต่ 1.5 ถึง 8', '41 colours for people per home, from 1.5 to 8')) + ([...state.fills.values()].some(f => f.nodata) ? key('legend-nodata', L('ไม่มีข้อมูลอาคารพอ', 'too few buildings in the data')) : '');
@@ -363,7 +365,7 @@ function installScene(map) {
     beforeId: MASSING_BEFORE, colors: {quiet: palette.massingQuiet, focus: cssVar('--data-no-data', '#D5DAD6'), ground: palette.ground, venue: cssVar('--map-active-layer') || undefined},
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''), cmTileUrl, cmAttribution: CM_ATTRIBUTION,
     budget: state.budget.level === 'full' ? null : state.budget, people,
-    onResult: r => { state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); openAddressed(); outlineGroup(); renderLegend(ctx()); },
+    onResult: r => { state.waiting = Boolean(r.cm?.failed); state.scene = r.people ?? null; state.drawnFor = r.people ? state.sceneFor : ''; repick(); openAddressed(); outlineGroup(); renderLegend(ctx()); },
   });
   state.massing.setShown(state.how === 'area' ? 'cb' : 'ca');
   // The outlines lie on the ground: under the buildings, never drawn across them.
@@ -777,6 +779,8 @@ async function start() {
     restore(nav.read());
     applyTheme();
     wire();
+    // A name typed opens what it names (js/shell/finder.js; the names of this page: js/find.js).
+    state.finder = installFinder({register: FIND, context: () => ({})});
     const code = provinceOf(state.at);
     if (code !== 'TH') {
       // a link to an area opens on that area: its files first (the launch card stands), a slow one for eight seconds at most

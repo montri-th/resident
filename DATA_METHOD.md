@@ -1,6 +1,6 @@
 # CityMETER · Resident — data method
 
-Release 0.1.8 · 26 December 2026 · rule set `resident-rules/1`
+Release 0.2.0 · 31 December 2026 · rule set `resident-rules/1`
 
 The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
 
@@ -132,3 +132,9 @@ The scripts are in `scripts/model`, numbered in order. They need the production 
 The data is under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because part of the footprints and the evidence that decides which buildings count as homes come from OpenStreetMap. © OpenStreetMap contributors. The notice is [data/LICENSE.md](data/LICENSE.md).
 
 Only data that may be published under the ODbL goes into `data/`.
+
+## Names, links and people round a point (release 0.2.0)
+
+- **A name typed.** The list under the search box is made in the browser from the data of this page (`js/find.js`) and from the names of provinces, districts and subdistricts of CityMETER · Administrative Area (`data/market/names.json`). A name written another way, on the other keyboard layout or with a word one or two keys off is still found; a guess stands apart under its own heading. A press opens the view the name means, and nothing in the data changes.
+- **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.
