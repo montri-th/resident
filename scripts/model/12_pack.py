@@ -31,7 +31,7 @@ zig = lambda a: ((np.asarray(a, np.int64) << 1) ^ (np.asarray(a, np.int64) >> 63
 KINDS = [['home', 'osm'], ['condo', 'condo'], ['flat', 'osm'], ['ground', 'osm'], ['ground', 'land']]
 for c in (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22):
     for w in ('osm', 'place', 'land', 'ring'): KINDS.append([c, w])
-KINDS += [[10, 'shop'], ['home', 'land']]
+KINDS += [[10, 'shop'], ['home', 'land'], ['over', 'osm']]          # over: a block of flats over shops (0.2.0)
 SHOPS0 = 128                              # codes 128 + n: n shops on the ground floor (1–100)
 KIX = {tuple(k): i for i, k in enumerate(KINDS)}
 
@@ -56,7 +56,7 @@ def codes(e, r, tags):
             else:                                                     # MIX: shops or a ground floor of trade
                 full = np.isclose(r['home'], np.maximum(r['gfa'] - area, 0)) & np.isin(name, ['osm', 'land'])
                 g = m & full; out[g] = KIX[('ground', 'osm' if name == 'osm' else 'land')]
-                s = m & ~g; out[s] = SHOPS0 + np.clip(np.round(sh[s]), 1, 100).astype(np.int16)
+                s = m & ~g; out[s] = SHOPS0 + np.clip(np.round(sh[s]), 1, 100).astype(np.int16); out[s & r['flat']] = KIX[('over', 'osm')]
     return out
 
 GROUPS = [(10, 11, 12, 19), (13, 20), (14, 15, 16, 18), (17,), (21,), (22,)]

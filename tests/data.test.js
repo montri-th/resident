@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readdirSync, statSync} from 'node:fs';
-import {KINDS, peopleWithin, readCells, readCountryCells, readHomes, RULES, SHOPS_FROM, COUNTRY_CELLS} from '../js/model.js';
+import {KINDS, LABELS, peopleWithin, readCells, readCountryCells, readHomes, RULES, SHOPS_FROM, COUNTRY_CELLS} from '../js/model.js';
 import {bytes, read} from './helpers.js';
 
 const method = read('data/method.json'), areas = read('data/areas.json'), subs = read('data/subdistricts.json'), root = new URL('../', import.meta.url);
@@ -39,6 +39,19 @@ test('homes and the buildings left out are all the buildings read, except where 
     const out = at(row, 'out', areas.columns).reduce((a, b) => a + b, 0), homes = at(row, 'homes', areas.columns), all = at(row, 'buildings', areas.columns);
     if (!at(row, 'gap', areas.columns)) assert.equal(homes + out, all, id); else assert.ok(homes + out <= all, id);
   }
+});
+
+test('the four labels say every building once, in every area, and people live in the first two only', () => {
+  const sum = v => v.reduce((a, b) => a + b, 0), every = [...Object.entries(areas.areas).map(e => [...e, areas.columns]), ...Object.entries(subs.rows).map(e => [...e, subs.columns])];
+  for (const [id, row, columns] of every) {
+    const labels = at(row, 'labels', columns), over = at(row, 'overShops', columns), homes = at(row, 'homes', columns);
+    assert.equal(labels.length, LABELS.length); assert.equal(sum(labels), at(row, 'buildings', columns), id);
+    if (!at(row, 'gap', columns)) assert.equal(labels[0] + labels[1], homes, id);
+    assert.ok(over >= 0 && over <= at(row, 'people', columns) && (labels[1] > 0 || over === 0), id);
+  }
+  const inside = {}; for (const row of Object.values(subs.rows)) { const v = inside[row[2]] ||= [0, 0, 0, 0]; at(row, 'labels', subs.columns).forEach((n, i) => { v[i] += n; }); }
+  for (const p of provinces) assert.deepEqual(inside[p], at(areas.areas[p], 'labels', areas.columns), p);
+  assert.equal(method.round.on, '2026-12-31'); assert.ok(Object.values(method.round.places).every(p => p.n > 0 && /^[0-9a-f]{7}$/.test(p.commit)));
 });
 
 test('the cells of every subdistrict hold its people exactly, in order, inside Thailand', () => {

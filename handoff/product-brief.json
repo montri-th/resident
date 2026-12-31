@@ -2,13 +2,13 @@
   "schemaVersion": "1.0.0",
   "documentType": "product-brief",
   "productId": "citymeter-resident",
-  "productVersion": "0.1.8",
-  "releaseTag": "20261226-r1",
-  "updatedOn": "2026-12-26",
+  "productVersion": "0.2.0",
+  "releaseTag": "20261231-r1",
+  "updatedOn": "2026-12-31",
   "repository": "https://github.com/montri-th/resident",
   "liveUrl": "https://montri-th.github.io/resident/",
   "group": {"value": "Living"},
-  "delivery": {"cacheTag": "?v=20261226-r1", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
+  "delivery": {"cacheTag": "?v=20261231-r1", "status": "demo", "routes": {"th": "./", "en": "./?lang=en"}},
   "question": {
     "th": "คนในทะเบียนบ้านอยู่ตรงไหนของพื้นที่ และรอบจุดนี้มีกี่คน",
     "en": "Where in an area do its registered people live, and how many are round a point?"
@@ -20,7 +20,7 @@
   "provenance": {
     "people": "civil registration (Department of Provincial Administration) via CityMETER production, November 2026, by subdistrict",
     "buildings": "CityMETER Building V4, read 2026-12-25",
-    "use": "OpenStreetMap to 2026-12-24 (ODbL 1.0) and 41 CityMETER demo datasets pinned in data/method.json",
+    "use": "OpenStreetMap to 2026-12-24 (ODbL 1.0) and 42 CityMETER demo datasets pinned in data/method.json, with the places that came since to 2026-12-31",
     "boundary": "CityMETER production base: 77 provinces, 928 districts, 7,436 subdistricts"
   },
   "method": {

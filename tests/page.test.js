@@ -52,7 +52,7 @@ test('a circle says about, the ages, where, and that it is not customers', () =>
 
 test('every bar of the panel opens the areas it stands for, and each opens its area', () => {
   const html = renderPanel(at('TH', {pressed: 'factory'})), provinces = [...html.matchAll(/class="behind-row" data-action="open" data-id="([^"]+)"/g)].map(m => m[1]);
-  assert.equal((html.match(/class="bar-row" data-action="behind"/g) || []).length, 8);
+  assert.equal((html.match(/class="bar-row" data-action="behind"/g) || []).length, 12);         // four labels, six other uses, two ways of sharing
   assert.equal(provinces.length, 5);
   const share = id => state.figures(id).outByArea[1];
   assert.ok(provinces.every((id, i) => state.areas.provinces.includes(id) && (!i || share(provinces[i - 1]) >= share(id))));

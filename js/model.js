@@ -23,6 +23,7 @@ export const KINDS = Object.freeze([
   ['home', 'osm'], ['condo', 'condo'], ['flat', 'osm'], ['ground', 'osm'], ['ground', 'land'],
   ...[10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22].flatMap(c => ['osm', 'place', 'land', 'ring'].map(w => [c, w])),
   [10, 'shop'], ['home', 'land'],
+  ['over', 'osm'],                        // 0.2.0: a block of flats over shops (the ground floor is not home, the rest weighs as flats)
 ]);
 export const SHOPS_FROM = 128;
 
@@ -103,7 +104,7 @@ export const widthOf = (areaM2, lengthM) => { const h = lengthM / 4; return h - 
 
 /**
  * Pure: is it a home, and with what weight. b: {areaM2, widthM, floors}; code: its record's byte, or −1.
- * → {home: home floor area in m², weight, use: 'home' | 'condo' | 'flat' | 'mixed' | a class of USES, why, floors, gfa, shops}.
+ * → {home: home floor area in m², weight, use: 'home' | 'condo' | 'flat' | 'over' | 'mixed' | a class of USES, why, floors, gfa, shops}.
  */
 export function judge({areaM2, widthM, floors}, code = -1) {
   const f = floorsOf(widthM, floors), gfa = areaM2 * f, out = (use, why) => ({home: 0, weight: 0, use, why, floors: f, gfa, counted: gfa, shops: 0});
@@ -115,17 +116,21 @@ export function judge({areaM2, widthM, floors}, code = -1) {
     const [kind, evidence] = KINDS[code] ?? ['home', 'none'];
     if (typeof kind === 'number') return out(USES[kind], evidence);
     why = evidence;
-    if (kind === 'ground') { use = 'mixed'; home = Math.max(0, gfa - areaM2); } else use = kind;
+    if (kind === 'ground' || kind === 'over') { use = kind === 'over' ? 'over' : 'mixed'; home = Math.max(0, gfa - areaM2); } else use = kind;
   } else if (areaM2 < RULES.smallM2) return out('small', 'small');
   else if (widthM >= RULES.wideM) return out('wide', 'wide');
   let weight = home ** RULES.gamma, counted = gfa;
-  if (use === 'condo' || use === 'flat') {
+  if (use === 'condo' || use === 'flat' || use === 'over') {
     const box = f > RULES.podiumFloors && areaM2 > RULES.towerM2 ? areaM2 * RULES.podiumFloors + RULES.towerM2 * (f - RULES.podiumFloors) : gfa;
     weight = Math.max(weight, RULES.kappa * Math.min(home, box));
     counted = Math.min(gfa, box);
   }
   return {home, weight, use, why, floors: f, gfa, counted, shops};
 }
+/** What a judged building is, in four words (0.2.0): a home and nothing else, a home over a shop, another use, or not known — nothing says what it
+ *  is and its size does not fit a home. data/areas.json counts them in this order (`labels`). */
+export const LABELS = Object.freeze(['home', 'homeTrade', 'other', 'unknown']);
+export const labelOf = b => (b.use === 'mixed' || b.use === 'over' ? (b.home > 0 ? 'homeTrade' : 'other') : b.use === 'home' || b.use === 'condo' || b.use === 'flat' ? 'home' : b.why === 'wide' || b.why === 'small' ? 'unknown' : 'other');
 /** People of a judged building in its subdistrict's file entry, and what sharing by plain floor area would give it. */
 export function peopleOf(judged, sub, rawGfa) {
   return {people: sub.gap || !(sub.weight > 0) ? null : sub.people * judged.weight / sub.weight, byArea: sub.gfa > 0 ? sub.people * rawGfa / sub.gfa : null};
