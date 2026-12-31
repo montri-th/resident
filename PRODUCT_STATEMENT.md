@@ -1,6 +1,6 @@
 # CityMETER · Resident — Product statement
 
-รุ่น 0.2.2 · 31 ธ.ค. 2569 · กลุ่ม Living
+รุ่น 0.2.3 · 1 ม.ค. 2570 · กลุ่ม Living
 
 ## 0. Metadata
 
