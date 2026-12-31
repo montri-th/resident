@@ -91,7 +91,7 @@ for (const [name, doc] of Object.entries(files)) writeFileSync(join(out, name), 
 
 const all = method.test.all, spread = codes.filter(c => S.get(c).gap);
 writeFileSync(join(out, 'contract.json'), `${JSON.stringify({
-  schema: 'citymeter-resident-point-pack/1', packId: 'resident-point-pack-2026-11-r1',
+  schema: 'citymeter-resident-point-pack/1', packId: 'resident-point-pack-2026-11-r2', replaces: 'resident-point-pack-2026-11-r1',
   answers: ['How many registered people live within 400 m to 5 km of a point, of which ages, and what changed in five years', 'How many registered people live in a province, a district or a subdistrict'],
   madeFrom: {resident: {rules: method.rules, methodSha256: sha(readFileSync(join(repo, 'data/method.json')))}, population: {files: provinces.length, sha256: sha(provinces.map(p => read[p]).join('\n'))}},
   people: {measure: {th: 'คนที่มีชื่อในทะเบียนบ้าน (ยอดรวม)', en: 'people in the civil register (total)'}, period: '2026-11', before: '2021-11', total: areaRows.TH[2], source: {th: 'ทะเบียนราษฎร กรมการปกครอง ผ่าน CityMETER Population', en: method.people.source}, boundary: {th: 'ตำบลและแขวงตามรหัสทะเบียน', en: 'subdistricts by register code'}},

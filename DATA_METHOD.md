@@ -1,6 +1,6 @@
 # CityMETER · Resident — data method
 
-Release 0.2.0 · 31 December 2026 · rule set `resident-rules/1`
+Release 0.2.1 · 31 December 2026 · rule set `resident-rules/1`
 
 The page answers one question: where in an area do its registered people live, and how many are round a point? The register gives people by subdistrict. This release shares the people of each subdistrict over the buildings of that subdistrict that should be homes.
 
@@ -125,7 +125,7 @@ A circle counts each square by quarters: a quarter is in when its centre is. Aga
 
 The scripts are in `scripts/model`, numbered in order. They need the production tables and tiles, the OpenStreetMap extract and the pinned datasets in a working folder outside this repository (`RES_WORK`), a clone of Population (`RES_POPULATION`), Python with numpy, scipy, shapely and osmium, and a C compiler for `mvtfast.c`. 16, 17 and 18 make a round from the published files, the tiles and a list of new places. `tests/data.test.js` checks what they wrote.
 
-`node scripts/point-pack/build.mjs --population <clone of Population> --out <folder>` turns the published files into the point pack: the same squares, one file a degree square, with the ages and the five-year change of every subdistrict. Its circles equal the page's; its bytes must equal `scripts/point-pack/SHA256SUMS`.
+`node scripts/point-pack/build.mjs --population <clone of Population> --out <folder>` turns the published files into the point pack: the same squares, one file a degree square, with the ages and the five-year change of every subdistrict. Its circles equal the page's; its bytes must equal `scripts/point-pack/SHA256SUMS`. The pack of release 0.2.1 is `resident-point-pack-2026-11-r2`: the format, the reader and the total of every subdistrict are those of `r1`; only the share of each building moved with the round of 31 December 2026 (at most 22 people, 0.2 %, in the twelve test places at six distances). The market sections of the other pages count the same people from coarser squares (`data/market/homes` of Administrative Area, about 180 m): within 1 km the two differ by about 1 %, so a figure is only ever compared at the same point.
 
 ## Terms of the data in this repository
 
@@ -137,4 +137,8 @@ Only data that may be published under the ODbL goes into `data/`.
 
 - **A name typed.** The list under the search box is made in the browser from the data of this page (`js/find.js`) and from the names of provinces, districts and subdistricts of CityMETER · Administrative Area (`data/market/names.json`). A name written another way, on the other keyboard layout or with a word one or two keys off is still found; a guess stands apart under its own heading. A press opens the view the name means, and nothing in the data changes.
 - **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
-- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser; which place it is, is never sent.
+
+## Counting the use of the page (release 0.2.1)
+
+When the page is left, one line of numbers goes to citymeter.pages.dev itself: which page, its language, a small or a wide screen, opened from another page of the site, by a link or by itself, first time, again or often, the seconds it was on screen, and how many times something was opened, found by typing, shared, kept, compared or followed (`js/shell/tally.js` holds the whole list). There is no name of a place in it, no words typed, no address, no code for a reader or a device, and no cookie; nothing ties one line to another. The lines are kept for up to three months, and totals after that. A line under the answer says so and turns it off for that browser; a browser that asks not to be tracked is not counted, and neither is a copy of the page on another site.
