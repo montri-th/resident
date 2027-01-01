@@ -33,7 +33,7 @@ import {MIN_ZOOM, THAILAND, thailandShift} from './bounds.js';
 import {loadMapLibrary} from './shell/vendors.js';
 import {basemapPalette, buildMapStyle, DATA_FILL_BEFORE, MASSING_BEFORE, TILEJSON_URL, VENUE_XRAY_BEFORE} from './shell/map-style.js';
 import {CM_ATTRIBUTION, cmTileUrl} from './shell/building-units.js';
-import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, watchContext} from './shell/maplibre-guard.js';
+import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, watchContext, mapTrouble} from './shell/maplibre-guard.js';
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
@@ -805,7 +805,7 @@ async function startMap() {
   try { await loadMapLibrary(); initMap(); } catch (e) {
     console.error(e);
     $('map-failure').hidden = false;
-    $('map-failure').innerHTML = `<p>${esc(L('แผนที่โหลดไม่สำเร็จ แผงข้อมูล ถาด และตารางยังใช้ได้', 'The map did not load; the panel, the tray and the table still work'))}</p>`;
+    $('map-failure').innerHTML = `<p>${esc(L('แผนที่โหลดไม่สำเร็จ แผงข้อมูล ถาด และตารางยังใช้ได้', 'The map did not load; the panel, the tray and the table still work'))}</p><p class="hint">${esc(mapTrouble(e))}</p>`;
   }
 }
 // Developer hook for live checks in a browser console (not an API; may change without notice).
